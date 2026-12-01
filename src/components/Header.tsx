@@ -1,4 +1,13 @@
-import { NativeSelect } from "@/components/ui/select";
+import { faLanguage } from "@fortawesome/free-solid-svg-icons";
+import { CheckIcon } from "lucide-react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   defaultLocale,
   isLocale,
@@ -14,6 +23,12 @@ type HeaderProps = {
   locale: Locale;
   pathname: string;
 };
+
+// Each language is always shown in its own language so visitors can find it.
+const languageNames: { locale: Locale; label: string }[] = [
+  { locale: "en", label: "English" },
+  { locale: "ja", label: "日本語" },
+];
 
 function stripBase(pathname: string, basePath: string): string {
   const normalizedBase = normalizeBasePath(basePath);
@@ -64,16 +79,13 @@ export default function Header({
     currentLocale,
     basePath,
   );
-  const languageOptions = [
-    {
-      value: buildLocalePath(pathname, "en", basePath),
-      label: t(currentLocale, "languageEnglish"),
-    },
-    {
-      value: buildLocalePath(pathname, "ja", basePath),
-      label: t(currentLocale, "languageJapanese"),
-    },
-  ];
+  const languageOptions = languageNames.map(
+    ({ locale: optionLocale, label }) => ({
+      value: buildLocalePath(pathname, optionLocale, basePath),
+      locale: optionLocale,
+      label,
+    }),
+  );
 
   return (
     <header
@@ -120,13 +132,36 @@ export default function Header({
         </nav>
 
         <div className="order-2 ml-auto md:order-none">
-          <NativeSelect
-            ariaLabel={t(currentLocale, "languageLabel")}
-            className="motion-reduce:transition-none"
-            compactOnMobile
-            options={languageOptions}
-            value={currentLanguagePath}
-          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t(currentLocale, "languageLabel")}
+              >
+                <FontAwesomeIcon icon={faLanguage} aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {languageOptions.map((option) => (
+                <DropdownMenuItem key={option.value} asChild>
+                  <a
+                    href={option.value}
+                    lang={option.locale}
+                    aria-current={
+                      option.value === currentLanguagePath ? "true" : undefined
+                    }
+                    className="justify-between aria-[current=true]:font-semibold"
+                  >
+                    {option.label}
+                    {option.value === currentLanguagePath && (
+                      <CheckIcon aria-hidden="true" className="size-4" />
+                    )}
+                  </a>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
