@@ -1,4 +1,5 @@
 ---
+
 tag: Publication
 title: ub-MOJIを用いた研究論文がIEEE Accessに掲載されました
 summary: ub-MOJIを用いて、短い指文字動作の境界を点教師あり学習で高精度に推定する研究が IEEE Access に掲載されました。
