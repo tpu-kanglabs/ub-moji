@@ -1,4 +1,5 @@
 ---
+
 tag: Publication
 title: A Research Paper Using ub-MOJI Has Been Published in IEEE Access
 summary: A study using ub-MOJI that precisely estimates the boundaries of short fingerspelling actions with point supervision has been published in IEEE Access.
@@ -8,7 +9,7 @@ isPublished: true
 
 [Paper Link](https://doi.org/10.1109/ACCESS.2026.3752863)
 
-We are pleased to announce that research using ub-MOJI has been published in the journal *IEEE Access*.
+We are pleased to announce that research using ub-MOJI has been published in the journal _IEEE Access_.
 
 The task addressed in this work, temporal action localization, is to simultaneously estimate the class, start time, and end time of each action in an untrimmed video. Training such models generally requires detailed annotations of action intervals, which is labor-intensive. To reduce this burden, we focused on point supervision, in which only a single timestamp is provided as the training signal for each action.
 
