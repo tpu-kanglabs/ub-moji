@@ -26,6 +26,30 @@ Powered by Astro, React, Tailwind CSS, Radix UI, Lucide Icons, and Biome.
 
 To enable Google Analytics locally, set `PUBLIC_GA_MEASUREMENT_ID` in a `mise.local.toml` (see [mise environments](https://mise.jdx.dev/environments/)).
 
+## Hero animation
+
+The home page opens with a short match cut of fingerspelling hands that turns into the "O" of the wordmark. Its parts are independent:
+
+| Part               | Source                                                 | Output                                                      |
+| ------------------ | ------------------------------------------------------ | ----------------------------------------------------------- |
+| Footage            | `scripts/hero-video/clips.toml` and `build.py`         | `src/assets/hero-hands.mp4` and `src/lib/hero/footage.json` |
+| Shapes and letters | `scripts/hero-shapes/build.py` (Noto Sans JP outlines) | `src/lib/hero/shapes.json`                                  |
+| Timing and motion  | `src/lib/hero/intro.ts`                                | –                                                           |
+
+To change the footage, edit `clips.toml` and run the build with a local copy of the dataset ([uv](https://docs.astral.sh/uv/) and FFmpeg required, a few minutes on a CPU):
+
+```sh
+uv run scripts/hero-video/build.py /path/to/ub-MOJI
+```
+
+- `clips.toml` names shots by random ids. Map them to annotation ids in `scripts/hero-video/clips.local.toml`, which git ignores because annotation ids lead to participants.
+- Only use signers who are part of a public release and agreed to face visibility.
+- The build stops if a head could be inside a crop, but always check every frame of the result yourself before publishing it.
+- `footage.json` carries the timing of the footage to the page, so the motion follows by itself when shots change length.
+- The kana behind the hands are placed by `SIGNS` and the constants above it in `scripts/hero-shapes/build.py`. The footage contains the part inside the shape, so rebuild the shapes first and then the footage.
+
+After regenerating them, format the JSON files with `pnpm exec biome format --write src/lib/hero`.
+
 ## Contributing
 
 Contributions are welcome! Please read the [contributing guide](https://github.com/tpu-kanglabs/.github/blob/main/.github/CONTRIBUTING.md) for details.

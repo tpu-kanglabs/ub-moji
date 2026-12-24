@@ -1,0 +1,85 @@
+# Shots of the hero match cut, in playback order.
+#
+#   id        random name, resolved by clips.local.toml (see below)
+#   sign      kana set behind the hand, one of the signs in shapes.json
+#   frames    length at 30 fps; at least 5, see MIN_SHOT_FRAMES in build.py
+#   shoulder  optional line from top to bottom, as [x, y] fractions of the frame,
+#             that parts the arm from a shoulder on its right, which is left out
+#
+# Only use signers who are in a public release and agreed to face visibility.
+#
+# An annotation_id leads to a participant, so it must never be committed. Give
+# each shot a random id (`openssl rand -hex 4`) and map it to its annotation_id
+# in clips.local.toml, which git ignores:
+#
+#   <random id> = "<annotation_id>"
+
+# yu-bi-mo-ji ("fingerspelling"), three signers each. The voiced kana are signed
+# with a sideways move that is too long for these cuts, so they show the hand
+# at rest. The cuts get quicker towards the end.
+
+[[clips]]
+sign = "ゆ"
+id = "b891ca72"
+frames = 10
+
+[[clips]]
+sign = "ゆ"
+id = "2dae3d0d"
+frames = 8
+shoulder = [[0.73, 0.3], [0.66, 0.5], [0.59, 0.72], [0.6, 0.8], [0.665, 0.97], [0.67, 1]]
+
+[[clips]]
+sign = "ゆ"
+id = "16c8653c"
+frames = 8
+
+[[clips]]
+sign = "び"
+id = "bff25870"
+frames = 7
+
+[[clips]]
+sign = "び"
+id = "93f978ed"
+frames = 7
+shoulder = [[0.8, 0.25], [0.76, 0.62], [0.73, 0.72], [0.72, 0.8], [0.68, 1]]
+
+[[clips]]
+sign = "び"
+id = "aa2840d6"
+frames = 7
+
+[[clips]]
+sign = "も"
+id = "f43bc16c"
+frames = 6
+shoulder = [[0.75, 0.5], [0.69, 0.6], [0.65, 0.68], [0.63, 0.72], [0.62, 0.8], [0.597, 0.95], [0.59, 1]]
+
+[[clips]]
+sign = "も"
+id = "dd284ae4"
+frames = 6
+
+[[clips]]
+sign = "も"
+id = "0bcbf650"
+frames = 6
+shoulder = [[0.85, 0.3], [0.76, 0.9], [0.76, 1]]
+
+[[clips]]
+sign = "じ"
+id = "2fecc0ac"
+frames = 5
+
+[[clips]]
+sign = "じ"
+id = "df803805"
+frames = 5
+shoulder = [[0.925, 0.47], [0.745, 0.54], [0.68, 0.59], [0.645, 0.65], [0.565, 0.71], [0.52, 0.76], [0.505, 0.85], [0.445, 1]]
+
+[[clips]]
+sign = "じ"
+id = "cc54f0a4"
+frames = 7
+shoulder = [[0.97, 0.53], [0.8, 0.63], [0.545, 0.75], [0.445, 0.9], [0.405, 1]]

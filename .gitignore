@@ -35,3 +35,6 @@ Thumbs.db
 
 # Agents
 .claude/settings.local.json
+
+# maps hero clips to dataset participants
+scripts/hero-video/clips.local.toml

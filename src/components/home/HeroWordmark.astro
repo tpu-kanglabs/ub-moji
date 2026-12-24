@@ -1,0 +1,58 @@
+---
+import handsVideo from "@/assets/hero-hands.mp4";
+import wordmark from "@/lib/hero/shapes.json";
+
+const { width, height, letters, signs } = wordmark;
+const oIndex = letters.findIndex(({ character }) => character === "O");
+const sides = [
+  { name: "before", letters: letters.slice(0, oIndex) },
+  { name: "after", letters: letters.slice(oIndex + 1) },
+];
+---
+
+<div class="relative w-full" data-hero-wordmark>
+  <video
+    class="absolute left-0 top-0 hidden aspect-square w-full origin-top-left will-change-transform"
+    data-hero-video
+    data-src={handsVideo}
+    data-testid="hero-video"
+    muted
+    playsinline
+    disablepictureinpicture
+    preload="none"
+    tabindex="-1"
+    aria-hidden="true"></video>
+  <svg
+    class="pointer-events-none relative block h-auto w-full overflow-visible"
+    viewBox={`0 0 ${width} ${height}`}
+    fill="currentColor"
+    role="img"
+    aria-label="ub-MOJI"
+  >
+    <defs>
+      {sides.map(({ name }) => (
+        <clipPath id={`hero-${name}`}>
+          <path data-hero-clip={name} />
+        </clipPath>
+      ))}
+      <clipPath id="hero-behind">
+        <path data-hero-behind clip-rule="evenodd" />
+      </clipPath>
+    </defs>
+    <path data-hero-cover class="fill-background" fill-rule="evenodd" />
+    <g clip-path="url(#hero-behind)" class="fill-[#d9ecf4] dark:fill-[#17303c]">
+      {signs.map(({ d }) => <path data-hero-sign visibility="hidden" d={d} />)}
+    </g>
+    <path data-hero-shape fill-rule="evenodd" />
+    <g data-hero-letters>
+      {sides.map(({ name, letters }) => (
+        <g data-hero-window={name}>
+          <g data-hero-side={name}>
+            {letters.map(({ d }) => <path d={d} />)}
+          </g>
+        </g>
+      ))}
+      <path data-hero-o d={letters[oIndex].d} />
+    </g>
+  </svg>
+</div>
