@@ -1,5 +1,5 @@
 ---
-import { newsProseClassName } from "@/components/news/news-prose";
+import NewsMeta from "@/components/news/NewsMeta.astro";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 
@@ -14,33 +14,181 @@ type Props = {
 
 const { backHref, locale, publishedAt, summary, tag, title } = Astro.props;
 
-const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+// Lets a wide table scroll on its own, also with the keyboard. Markdown has no
+// way to add the element that this needs.
+const body = (await Astro.slots.render("default"))
+  .replaceAll(
+    "<table>",
+    `<div class="table-scroll" role="region" aria-label="${t(locale, "newsTable")}" tabindex="0"><table>`,
+  )
+  .replaceAll("</table>", "</table></div>");
 ---
 
-<article class="flex flex-col gap-8">
-  <div class="space-y-5">
-    <a
-      href={backHref}
-      class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-    >
-      <span aria-hidden="true">←</span>
-      {t(locale, "newsBackToIndex")}
-    </a>
-    <div class="space-y-4">
-      <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <span class="rounded-full bg-muted px-3 py-1 font-medium">
-          {formatter.format(publishedAt)}
-        </span>
-        <span class="text-xs font-medium uppercase tracking-[0.2em]">{tag}</span>
-      </div>
-      <div class="max-w-3xl space-y-4">
-        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-        <p class="text-base leading-7 text-muted-foreground sm:text-lg">{summary}</p>
-      </div>
-    </div>
+<article class="label-columns mx-auto w-full max-w-5xl gap-y-3 px-4 pb-16 pt-12 sm:pb-24 sm:pt-16">
+  <div class="md:pt-1.5">
+    <NewsMeta locale={locale} publishedAt={publishedAt} tag={tag} />
   </div>
 
-  <div class={`min-w-0 ${newsProseClassName}`}>
-    <slot />
+  <div>
+    <h1 class="section-title leading-snug [word-break:auto-phrase] sm:leading-snug">{title}</h1>
+    <p class="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground [word-break:auto-phrase]">
+      {summary}
+    </p>
+
+    <div class="prose mt-8 border-t border-border pt-8" set:html={body} />
+
+    <p class="mt-14 border-t border-border pt-6">
+      <a class="underlined-link inline-block py-1 text-sm" href={backHref}>
+        {t(locale, "newsBackToIndex")}
+      </a>
+    </p>
   </div>
 </article>
+
+<style>
+  @reference "../../styles/global.css";
+
+  .prose {
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .prose:lang(ja) {
+    line-height: 1.9;
+  }
+
+  .prose > :global(*) {
+    margin-top: 1.25em;
+  }
+
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  /* Lines of text end earlier than tables, code and images. */
+  .prose > :global(:is(h2, h3, h4, p, ul, ol, blockquote):not(:has(> img))) {
+    max-width: 42rem;
+  }
+
+  .prose :global(:is(p, li)) {
+    text-wrap: pretty;
+  }
+
+  .prose > :global(:is(h2, h3, h4)) {
+    margin-top: 2.5em;
+    font-weight: 600;
+    line-height: 1.45;
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+    text-wrap: pretty;
+    word-break: auto-phrase;
+  }
+
+  .prose > :global(h2) {
+    font-size: 1.375rem;
+  }
+
+  .prose > :global(h3) {
+    font-size: 1.25rem;
+  }
+
+  .prose > :global(h4) {
+    font-size: 1.0625rem;
+  }
+
+  .prose :global(a) {
+    @apply underlined-link;
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  .prose :global(ol) {
+    list-style: decimal;
+  }
+
+  .prose :global(li + li),
+  .prose :global(li > :is(ul, ol)) {
+    margin-top: 0.4em;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--muted-foreground);
+  }
+
+  .prose :global(blockquote) {
+    border-left: 2px solid var(--border);
+    padding-left: 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  .prose :global(:not(pre) > code) {
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    padding: 0.15em 0.35em;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  .prose > :global(:is(pre, .table-scroll, p:has(> img))) {
+    margin-block: 2rem;
+  }
+
+  .prose > :global(p:has(> img):first-child) {
+    margin-top: 0;
+  }
+
+  .prose > :global(:is(h2, h3, h4) + *) {
+    margin-top: 0.75rem;
+  }
+
+  .prose :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xl);
+  }
+
+  .prose :global(.table-scroll) {
+    overflow-x: auto;
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+
+  .prose :global(:is(th, td)) {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem 0.75rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    word-break: auto-phrase;
+  }
+
+  .prose :global(:is(th, td):last-child) {
+    padding-right: 0;
+  }
+
+  .prose :global(th) {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+
+  @media (width >= 40rem) {
+    .prose {
+      font-size: 1.0625rem;
+    }
+
+    .prose :global(table) {
+      font-size: 0.9375rem;
+    }
+
+    .prose :global(:is(th, td):not(:last-child)) {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

@@ -17,6 +17,10 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  markdown: {
+    // Coloured by the theme of the page, see global.css.
+    shikiConfig: { theme: "css-variables" },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

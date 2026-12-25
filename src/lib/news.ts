@@ -35,6 +35,14 @@ export type NewsArticleState =
       slug: string;
     };
 
+/** Publication dates are whole days, which the file stores as midnight UTC. */
+export function formatNewsDate(date: Date, locale: Locale): string {
+  return date.toLocaleDateString(locale, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+}
+
 export function getNewsEntryLocale(entry: NewsEntry): Locale {
   if (!entry.filePath) {
     return defaultLocale;

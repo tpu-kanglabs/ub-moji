@@ -30,7 +30,7 @@ const papers = defineCollection({
     title: z.string().min(1),
     authors: z.string().min(1),
     venue: z.string().optional(),
-    year: z.number().int().optional(),
+    year: z.number().int(),
     url: z.string().optional(),
   }),
 });

@@ -2,23 +2,35 @@ import { expect, test } from "@playwright/test";
 
 const appBasePath = "/ub-moji";
 
-test("keeps news pages readable on a mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+for (const width of [320, 390]) {
+  test(`keeps an article with a table and code within a ${width}px screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${appBasePath}/ja/news/release-2609/`);
 
-  await page.goto(`${appBasePath}/news/release-2509/`);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
 
-  await expect(
-    page.getByRole("heading", { name: "Release of version 25.09" }),
-  ).toBeVisible();
+    // Whatever is too wide scrolls on its own, also with the keyboard.
+    const code = page.locator("article pre").last();
+    await code.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => code.evaluate((node) => node.scrollLeft))
+      .toBeGreaterThan(0);
 
-  const article = page.locator("article");
-  await expect(article).toBeVisible();
+    const table = page.getByRole("region", { name: "表" });
+    await expect(table.getByRole("table")).toBeVisible();
+    await table.focus();
+    await expect(table).toBeFocused();
+    await expect(table).toHaveCSS("overflow-x", "auto");
 
-  const metrics = await article.evaluate((node) => ({
-    clientWidth: node.clientWidth,
-    scrollWidth: node.scrollWidth,
-  }));
-
-  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
-  await expect(page.getByRole("link", { name: "Back to news" })).toBeVisible();
-});
+    await expect(
+      page.getByRole("link", { name: "ニュース一覧へ戻る" }),
+    ).toHaveAttribute("href", `${appBasePath}/ja/news/`);
+  });
+}

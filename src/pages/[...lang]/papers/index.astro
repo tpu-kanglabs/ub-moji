@@ -9,7 +9,7 @@ import { getCollection } from "astro:content";
 export const getStaticPaths = getLangStaticPaths;
 
 const locale = resolveLocale(Astro.params.lang);
-const papers = await getCollection("papers");
+const papers = (await getCollection("papers")).map(({ data }) => data);
 ---
 
 <Layout
@@ -17,11 +17,7 @@ const papers = await getCollection("papers");
   title={t(locale, "papersIndexTitle")}
   description={t(locale, "papersIndexIntro")}
 >
-  <PageLayout
-    eyebrow={t(locale, "papersIndexEyebrow")}
-    title={t(locale, "papersIndexTitle")}
-    intro={t(locale, "papersIndexIntro")}
-  >
+  <PageLayout title={t(locale, "papersIndexTitle")} intro={t(locale, "papersScope")}>
     <PapersSection papers={papers} locale={locale} />
   </PageLayout>
 </Layout>
