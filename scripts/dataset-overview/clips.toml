@@ -1,0 +1,23 @@
+# Recordings that stand for the subsets in the dataset overview.
+#
+#   id     random name, resolved by clips.local.toml (see below)
+#   text   the characters it shows, in order
+#   cuff   where the sleeve starts, in palm lengths from the wrist
+#
+# Only use released recordings of signers who agreed to face visibility.
+#
+# File names in the dataset contain participant ids, so they must never be
+# committed. Give each recording a random id (`openssl rand -hex 4`) and list its
+# file, below continuous/videos, in clips.local.toml, which git ignores:
+#
+#   <random id> = "sequences/<file name>.mp4"
+
+[sequences]
+id = "5acb0ffe"
+text = "あいうえお"
+cuff = 1.2
+
+[words]
+id = "7034d69e"
+text = "かまくら"
+cuff = 0.6

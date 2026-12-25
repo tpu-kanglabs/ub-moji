@@ -64,4 +64,10 @@ describe("t", () => {
     expect(t("en", "nonexistent-key")).toBe("nonexistent-key");
     expect(t("ja", "nonexistent-key")).toBe("nonexistent-key");
   });
+
+  it("fills in placeholders and keeps those without a value", () => {
+    expect(t("en", "overviewCount", { count: 620 })).toBe("620 videos");
+    expect(t("ja", "overviewCount", { count: 0 })).toBe("動画 0本");
+    expect(t("en", "overviewCount")).toBe("{count} videos");
+  });
 });

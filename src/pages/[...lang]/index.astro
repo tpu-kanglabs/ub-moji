@@ -1,4 +1,5 @@
 ---
+import DatasetOverview from "@/components/home/DatasetOverview.astro";
 import Hero from "@/components/home/Hero.astro";
 import SignerGallery from "@/components/home/SignerGallery.astro";
 import UbMojiDatasetSection from "@/components/home/UbMojiDatasetSection.astro";
@@ -14,5 +15,6 @@ const locale = resolveLocale(Astro.params.lang);
 <Layout lang={locale}>
   <Hero locale={locale} />
   <SignerGallery locale={locale} />
+  <DatasetOverview locale={locale} />
   <UbMojiDatasetSection locale={locale} />
 </Layout>

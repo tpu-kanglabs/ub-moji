@@ -27,11 +27,15 @@ export function getLocaleFromPath(pathname: string): Locale {
   return defaultLocale;
 }
 
-export function t(locale: Locale, key: string): string {
-  const localized = translations[locale]?.[key];
-  if (localized) {
-    return localized;
-  }
-  const fallback = translations[defaultLocale]?.[key];
-  return fallback ?? key;
+/** Look up a text and fill in its {placeholders}. */
+export function t(
+  locale: Locale,
+  key: string,
+  values: Record<string, string | number> = {},
+): string {
+  const text =
+    translations[locale]?.[key] || translations[defaultLocale]?.[key] || key;
+  return text.replace(/\{(\w+)\}/g, (placeholder, name) =>
+    String(values[name] ?? placeholder),
+  );
 }

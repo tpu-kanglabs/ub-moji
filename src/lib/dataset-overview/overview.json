@@ -1,0 +1,24 @@
+{
+  "version": "v26.09",
+  "videos": 6689,
+  "intervals": 5358,
+  "classes": 72,
+  "participants": 16,
+  "subsets": {
+    "syllables": 5394,
+    "sequences": 620,
+    "words": 675
+  },
+  "examples": {
+    "sequences": {
+      "text": "あいうえお",
+      "duration": 9.03,
+      "intervals": [[0.0, 1.0], [1.6, 2.9], [3.7, 4.8], [5.2, 6.4], [7.0, 8.8]]
+    },
+    "words": {
+      "text": "かまくら",
+      "duration": 6.41,
+      "intervals": [[0.0, 1.2], [1.7, 2.8], [3.2, 4.5], [5.0, 6.4]]
+    }
+  }
+}
