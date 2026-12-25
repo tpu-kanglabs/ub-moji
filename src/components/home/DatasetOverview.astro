@@ -1,0 +1,247 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import overview from "@/lib/dataset-overview/overview.json";
+import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const { version, examples, subsets } = overview;
+
+const hands = import.meta.glob<ImageMetadata>(
+  "@/assets/dataset-overview/*.webp",
+  { eager: true, import: "default" },
+);
+
+const figures = [
+  { value: overview.videos, label: "overviewVideos" },
+  { value: overview.intervals, label: "overviewIntervals" },
+  { value: overview.classes, label: "overviewClasses" },
+  { value: overview.participants, label: "overviewParticipants" },
+];
+
+// All timelines share one axis, so that their lengths can be compared.
+const axis = Math.max(...Object.values(examples).map((e) => e.duration));
+const share = (seconds: number) => `${((seconds / axis) * 100).toFixed(2)}%`;
+const ticks = Array.from(
+  { length: Math.floor(axis) + 1 },
+  (_, second) => second,
+);
+const lastLabel = ticks.findLast((second) => second % 2 === 0);
+
+const signs = (source: keyof typeof examples) =>
+  [...examples[source].text].map((character, index) => {
+    const [start, end] = examples[source].intervals[index];
+    return {
+      character,
+      start,
+      end,
+      image: hands[`/src/assets/dataset-overview/${source}-${index + 1}.webp`],
+    };
+  });
+
+// The isolated clip is the first interval of the sequence below it. Clips have
+// no annotated intervals of their own.
+const [clip] = signs("sequences");
+const rows = [
+  {
+    name: "Syllables",
+    count: subsets.syllables,
+    text: clip.character,
+    duration: clip.end - clip.start,
+    signs: [clip],
+    annotated: false,
+  },
+  {
+    name: "Sequences",
+    count: subsets.sequences,
+    ...examples.sequences,
+    signs: signs("sequences"),
+    annotated: true,
+  },
+  {
+    name: "Words",
+    count: subsets.words,
+    ...examples.words,
+    signs: signs("words"),
+    annotated: true,
+  },
+];
+
+const describe = ({
+  text,
+  duration,
+  signs,
+  annotated,
+}: (typeof rows)[number]) =>
+  [
+    t(locale, "overviewExample", { text, duration }),
+    ...(annotated
+      ? signs.map(({ character, start, end }) =>
+          t(locale, "overviewInterval", { character, start, end }),
+        )
+      : []),
+  ].join(" ");
+---
+
+<section
+  class="w-full pb-8 pt-16 sm:pb-12 sm:pt-20"
+  aria-labelledby="dataset-overview-title"
+  data-testid="dataset-figures"
+>
+  <div class="mx-auto w-full max-w-5xl px-4">
+    <h2
+      id="dataset-overview-title"
+      class="text-balance text-2xl font-semibold tracking-[0.02em] text-foreground sm:text-3xl"
+    >
+      {t(locale, "overviewTitle")}
+    </h2>
+    <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+      {t(locale, "overviewVersion", { version })}
+    </p>
+
+    <dl class="mt-10 grid grid-cols-[1fr_minmax(max-content,1fr)] gap-x-4 gap-y-8 md:mt-12 md:grid-cols-4">
+      {figures.map(({ value, label }) => (
+        <div class="flex flex-col-reverse justify-end gap-2">
+          <dt class="text-sm text-muted-foreground">{t(locale, label)}</dt>
+          <dd class="text-5xl font-medium leading-none tracking-[-0.04em] text-foreground md:text-6xl lg:text-7xl">
+            {value.toLocaleString(locale)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="mt-14 md:mt-16">
+      <p class="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground md:pl-68" aria-hidden="true">
+        <span class="flex items-center gap-2"><i class="key bg-neutral-300 dark:bg-neutral-600"></i>{t(locale, "overviewLegendVideo")}</span>
+        <span class="flex items-center gap-2"><i class="key interval"></i>{t(locale, "overviewLegendInterval")}</span>
+      </p>
+      {rows.map((row) => (
+        <div class="grid gap-x-8 gap-y-5 border-t border-border py-7 md:grid-cols-[15rem_1fr] md:py-8">
+          <div class="[word-break:auto-phrase]">
+            <div class="flex items-baseline justify-between gap-4 md:block">
+              <h3 class="text-xl font-semibold text-foreground">{row.name}</h3>
+              <p class="text-sm tabular-nums text-foreground md:mt-1">
+                {t(locale, "overviewCount", { count: row.count.toLocaleString(locale) })}
+              </p>
+            </div>
+            <p class="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground md:mt-3 [&:lang(en)]:[word-break:keep-all]">
+              {t(locale, `overview${row.name}`)}
+            </p>
+          </div>
+
+          <div class="track">
+            <div class="timeline" role="img" aria-label={describe(row)} style={`--tallest:${Math.max(...row.signs.map(({ image }) => image.height / image.width)).toFixed(3)}`}>
+              <span class="bar bg-neutral-300 dark:bg-neutral-600" style={`width:${share(row.duration)}`}></span>
+              {row.signs.map(({ character, start, end, image }) => (
+                <span class="sign" style={`left:${share(start)};width:${share(end - start)}`}>
+                  <Image class="hand dark:brightness-90" src={image} alt="" widths={[160, 320, 480]} sizes="(min-width: 48rem) 9rem, 23vw" loading="lazy" />
+                  <span class="kana text-foreground" lang="ja">{character}</span>
+                  {row.annotated && <span class="bar interval w-full"></span>}
+                </span>
+              ))}
+              {ticks.map((second) => (
+                <span class:list={["tick text-muted-foreground", { major: second % 2 === 0, first: second === 0 }]} style={`left:${share(second)}`}>
+                  {second === lastLabel ? t(locale, "overviewSeconds", { seconds: second }) : second % 2 === 0 && second}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .track {
+    container-type: inline-size;
+  }
+
+  /* From top to bottom: hand, kana, time and its scale. */
+  .timeline {
+    --hand: min(23cqi, 9rem);
+    --foot: calc(var(--hand) * var(--tallest));
+    --time: calc(var(--foot) + 2rem);
+    --bar: 0.5rem;
+    position: relative;
+    height: calc(var(--time) + var(--bar) + 1.75rem);
+  }
+
+  .bar {
+    position: absolute;
+    top: var(--time);
+    left: 0;
+    height: var(--bar);
+  }
+
+  /* The cyan of the logo marks annotated time and nothing else. */
+  .interval {
+    background: #54c0eb;
+  }
+
+  .sign {
+    position: absolute;
+    top: 0;
+    height: 100%;
+  }
+
+  .hand,
+  .kana {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+  }
+
+  .hand {
+    top: var(--foot);
+    width: var(--hand);
+    max-width: none;
+    height: auto;
+    translate: -50% -100%;
+  }
+
+  .kana {
+    top: var(--foot);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+  }
+
+  .tick {
+    position: absolute;
+    top: calc(var(--time) + var(--bar) + 0.25rem);
+    padding-top: 0.5rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Centres the digit below its line; the first one stays inside the column. */
+  .tick:not(.first) {
+    text-indent: -0.5ch;
+  }
+
+  .tick::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0.25rem;
+    border-left: 1px solid currentColor;
+    content: "";
+    opacity: 0.5;
+  }
+
+  .tick.major::before {
+    height: 0.375rem;
+    opacity: 1;
+  }
+
+  .key {
+    width: 1.25rem;
+    height: 0.375rem;
+  }
+</style>

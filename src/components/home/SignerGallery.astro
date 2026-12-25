@@ -79,8 +79,6 @@ const rows = [
   { part: "upper", signers: signers.slice(0, 2) },
   { part: "lower", signers: signers.slice(2) },
 ];
-const fill = (key: string, values: Record<string, string | number>) =>
-  t(locale, key).replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 ---
 
 <section
@@ -111,7 +109,7 @@ const fill = (key: string, values: Record<string, string | number>) =>
               value={index}
               checked={index === 0}
               autocomplete="off"
-              aria-label={fill("galleryCharacter", { position: index + 1, character })}
+              aria-label={t(locale, "galleryCharacter", { position: index + 1, character })}
               lang={locale}
               data-character
             />
@@ -152,7 +150,7 @@ const fill = (key: string, values: Record<string, string | number>) =>
                 type="button"
                 class="absolute inset-0 flex cursor-pointer items-end justify-between p-3 text-neutral-600 outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-neutral-900 sm:p-4"
                 aria-pressed="false"
-                aria-label={fill("galleryPlay", { signer: name })}
+                aria-label={t(locale, "galleryPlay", { signer: name })}
               >
                 <span class="text-xs font-medium tabular-nums sm:text-sm">{name}</span>
                 <svg class="state size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

@@ -71,6 +71,23 @@ pnpm exec biome format --write src/lib/signer-gallery
 - Only the hand is taken from a recording. The outline behind it is drawn from a mask without the head. The build stops if a hand touches the face, but always check every frame of the result yourself before publishing it.
 - Videos keep the crop fixed and the speed of the recording.
 
+## Dataset overview
+
+Below the gallery, the overview shows the size of the public release and one example of each subset. All of its figures and time spans come from `src/lib/dataset-overview/overview.json`; never edit them by hand. After a release, collect them from its tag in a local git clone of the dataset (needs git-lfs):
+
+```sh
+uv run scripts/dataset-overview/stats.py /path/to/ub-MOJI v26.09
+pnpm exec biome format --write src/lib/dataset-overview
+```
+
+The hands are the middle frames of the annotated intervals. To change the examples, edit `scripts/dataset-overview/clips.toml`, collect the figures again and cut the hands out, which needs an NVIDIA GPU:
+
+```sh
+uv run scripts/dataset-overview/stills.py /path/to/ub-MOJI
+```
+
+The rules for footage are those of the signer gallery, with one more: only use recordings of the release.
+
 ## Contributing
 
 Contributions are welcome! Please read the [contributing guide](https://github.com/tpu-kanglabs/.github/blob/main/.github/CONTRIBUTING.md) for details.
