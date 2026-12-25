@@ -66,7 +66,7 @@ const entries = (await getCollection("citations"))
         aria-labelledby={`citation-tab-${index}`}
         hidden={index !== 0}
         data-copy-text={text}
-        class="code mt-4 overflow-hidden rounded-xl bg-muted/60"
+        class="mt-4"
       >
         <Code code={text} lang="bibtex" theme="css-variables" />
       </div>
@@ -79,30 +79,6 @@ const entries = (await getCollection("citations"))
     ></p>
   </div>
 </HomeSection>
-
-<style>
-  /* Neutral colours of the page, which follow the light or dark theme. */
-  .code {
-    --astro-code-foreground: var(--foreground);
-    --astro-code-background: transparent;
-    --astro-code-token-constant: var(--foreground);
-    --astro-code-token-string: var(--foreground);
-    --astro-code-token-string-expression: var(--foreground);
-    --astro-code-token-comment: var(--muted-foreground);
-    --astro-code-token-keyword: var(--muted-foreground);
-    --astro-code-token-parameter: var(--foreground);
-    --astro-code-token-function: var(--foreground);
-    --astro-code-token-punctuation: var(--muted-foreground);
-    --astro-code-token-link: var(--foreground);
-  }
-
-  .code :global(pre) {
-    margin: 0;
-    padding: 1.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.7;
-  }
-</style>
 
 <script>
   const root = document.querySelector<HTMLElement>("[data-citation]");

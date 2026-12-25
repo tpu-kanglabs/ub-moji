@@ -117,6 +117,25 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Styles that the home page, the news and the papers have in common. */
+@utility section-title {
+  @apply text-balance text-2xl font-semibold tracking-[0.02em] text-foreground sm:text-3xl;
+}
+
+/* A ruled row with a narrow column for its label and a wide one for the rest. */
+@utility ruled-row {
+  @apply border-t border-border py-7 md:py-8;
+  @apply label-columns;
+}
+
+@utility label-columns {
+  @apply grid grid-cols-1 gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)];
+}
+
+@utility underlined-link {
+  @apply font-medium text-foreground underline decoration-muted-foreground/60 underline-offset-4 transition-colors hover:decoration-foreground;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -129,5 +148,26 @@
   }
   section[id] {
     scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+}
+
+@layer components {
+  /* Code blocks in neutral colours, which follow the light or dark theme. */
+  .astro-code {
+    --astro-code-foreground: var(--foreground);
+    --astro-code-background: color-mix(in oklab, var(--muted) 60%, transparent);
+    --astro-code-token-constant: var(--foreground);
+    --astro-code-token-string: var(--foreground);
+    --astro-code-token-string-expression: var(--foreground);
+    --astro-code-token-comment: var(--muted-foreground);
+    --astro-code-token-keyword: var(--muted-foreground);
+    --astro-code-token-parameter: var(--foreground);
+    --astro-code-token-function: var(--foreground);
+    --astro-code-token-punctuation: var(--muted-foreground);
+    --astro-code-token-link: var(--foreground);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
   }
 }
