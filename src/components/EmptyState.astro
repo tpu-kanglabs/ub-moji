@@ -7,9 +7,7 @@ type Props = {
 const { title, body } = Astro.props;
 ---
 
-<div class="rounded-3xl border border-dashed border-border bg-muted/30 p-8 text-center sm:p-12">
-  <div class="mx-auto max-w-2xl space-y-3">
-    <h2 class="text-2xl font-semibold tracking-tight">{title}</h2>
-    <p class="text-sm leading-7 text-muted-foreground sm:text-base">{body}</p>
-  </div>
+<div class="border-t border-border py-7 md:py-8">
+  <h2 class="text-xl font-semibold text-foreground">{title}</h2>
+  <p class="mt-2 text-pretty text-base leading-relaxed text-muted-foreground">{body}</p>
 </div>

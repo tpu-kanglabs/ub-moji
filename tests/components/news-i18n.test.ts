@@ -1,4 +1,4 @@
-import { getNewsArticleState } from "@/lib/news";
+import { formatNewsDate, getNewsArticleState } from "@/lib/news";
 import type { NewsEntry } from "@/lib/news";
 
 function createNewsEntry(
@@ -59,4 +59,10 @@ describe("localized news resolution", () => {
       slug: "missing",
     });
   });
+});
+
+it("formats the publication day without shifting it to a time zone", () => {
+  const day = new Date("2026-09-13");
+  expect(formatNewsDate(day, "en")).toBe("September 13, 2026");
+  expect(formatNewsDate(day, "ja")).toBe("2026年9月13日");
 });

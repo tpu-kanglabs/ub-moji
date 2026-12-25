@@ -19,11 +19,7 @@ const entries = getNewsIndexItems(
 ---
 
 <Layout lang={locale} title={t(locale, "newsIndexTitle")} description={t(locale, "newsIndexIntro")}>
-  <PageLayout
-    eyebrow={t(locale, "newsIndexEyebrow")}
-    title={t(locale, "newsIndexTitle")}
-    intro={t(locale, "newsIndexIntro")}
-  >
-    <NewsIndex slot="default" entries={entries} locale={locale} />
+  <PageLayout title={t(locale, "navNews")}>
+    <NewsIndex entries={entries} locale={locale} />
   </PageLayout>
 </Layout>

@@ -2,9 +2,8 @@
 import NewsArticle from "@/components/news/NewsArticle.astro";
 import NewsNotFoundState from "@/components/news/NewsNotFoundState.astro";
 import NewsUnavailableState from "@/components/news/NewsUnavailableState.astro";
-import PageLayout from "@/components/PageLayout.astro";
 import Layout from "@/layouts/main.astro";
-import { locales, resolveLocale, t } from "@/lib/i18n";
+import { locales, resolveLocale } from "@/lib/i18n";
 import {
   getCanonicalNewsSlugs,
   getNewsArticleState,
@@ -49,35 +48,24 @@ const ogImageUrl =
 <Layout lang={locale} title={seoTitle} description={seoDescription} ogType={articleState.kind === "available" ? "article" : "website"} ogImage={ogImageUrl}>
   {
     articleState.kind === "available" && articleEntry && Content ? (
-      <div class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-        <NewsArticle
-          backHref={articleState.indexHref}
-          locale={locale}
-          publishedAt={articleEntry.data.publishedAt}
-          summary={articleEntry.data.summary}
-          tag={articleEntry.data.tag}
-          title={articleEntry.data.title}
-        >
-          <Content />
-        </NewsArticle>
-      </div>
-    ) : articleState.kind === "unavailable" ? (
-      <PageLayout
-        eyebrow={t(locale, "newsUnavailableEyebrow")}
-        title={t(locale, "newsUnavailableTitle")}
-        intro={t(locale, "newsUnavailableBody")}
+      <NewsArticle
+        backHref={articleState.indexHref}
+        locale={locale}
+        publishedAt={articleEntry.data.publishedAt}
+        summary={articleEntry.data.summary}
+        tag={articleEntry.data.tag}
+        title={articleEntry.data.title}
       >
-        <NewsUnavailableState
-          slot="default"
-          defaultArticleHref={articleState.defaultArticleHref}
-          indexHref={articleState.indexHref}
-          locale={locale}
-        />
-      </PageLayout>
+        <Content />
+      </NewsArticle>
+    ) : articleState.kind === "unavailable" ? (
+      <NewsUnavailableState
+        defaultArticleHref={articleState.defaultArticleHref}
+        indexHref={articleState.indexHref}
+        locale={locale}
+      />
     ) : (
-      <PageLayout title={t(locale, "newsNotFoundTitle")} intro={t(locale, "newsNotFoundBody")}>
-        <NewsNotFoundState slot="default" indexHref={articleState.indexHref} locale={locale} />
-      </PageLayout>
+      <NewsNotFoundState indexHref={articleState.indexHref} locale={locale} />
     )
   }
 </Layout>

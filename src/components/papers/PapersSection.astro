@@ -1,59 +1,48 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import EmptyState from "@/components/EmptyState.astro";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
+import { describePaperUrl, groupPapersByYear, type Paper } from "@/lib/papers";
 
 type Props = {
-  papers: CollectionEntry<"papers">[];
+  papers: Paper[];
   locale: Locale;
 };
 
 const { papers, locale } = Astro.props;
-const sorted = [...papers].sort((a, b) => a.data.order - b.data.order);
 ---
 
 {
-  sorted.length > 0 ? (
-    <div class="grid gap-4 sm:gap-5">
-      {sorted.map((paper) => (
-        <div class="overflow-hidden rounded-3xl border border-border/70 bg-card/80 p-5 shadow-xs sm:p-6">
-          <div class="flex flex-col gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              {paper.data.year && (
-                <span class="rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
-                  {paper.data.year}
-                </span>
+  papers.length > 0 ? (
+    groupPapersByYear(papers).map(([year, group]) => (
+      <section class="ruled-row gap-y-5" aria-labelledby={`papers-${year}`}>
+        <h2 id={`papers-${year}`} class="text-xl font-semibold leading-snug text-foreground">
+          {year}
+        </h2>
+        {/* The papers are in English on the Japanese page too. */}
+        <ul class="space-y-9" lang="en">
+          {group.map(({ title, authors, venue, url }) => (
+            <li>
+              <h3 class="text-pretty text-lg font-semibold leading-snug text-foreground">
+                {title}
+              </h3>
+              <p class="mt-2 text-pretty text-base leading-relaxed text-foreground">{authors}</p>
+              {venue && (
+                <p class="text-balance text-sm leading-relaxed text-muted-foreground">{venue}</p>
               )}
-            </div>
-            <div class="space-y-2">
-              <h2 class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                {paper.data.title}
-              </h2>
-              <p class="text-sm text-muted-foreground">{paper.data.authors}</p>
-              {paper.data.venue && (
-                <p class="text-sm italic text-muted-foreground/80">
-                  {paper.data.venue}
-                </p>
-              )}
-            </div>
-            {paper.data.url && (
-              <div>
+              {url && (
                 <a
-                  href={paper.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:underline"
+                  class="underlined-link mt-1 inline-block py-1 text-sm wrap-anywhere"
+                  href={url}
                 >
-                  {t(locale, "papersViewPaper")}
-                  <span aria-hidden="true">↗</span>
+                  {describePaperUrl(url)}
                 </a>
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
   ) : (
     <EmptyState
       title={t(locale, "papersEmptyTitle")}

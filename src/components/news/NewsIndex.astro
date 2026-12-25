@@ -1,5 +1,6 @@
 ---
 import EmptyState from "@/components/EmptyState.astro";
+import NewsMeta from "@/components/news/NewsMeta.astro";
 import type { NewsIndexItem } from "@/lib/news";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
@@ -10,47 +11,30 @@ type Props = {
 };
 
 const { entries, locale } = Astro.props;
-
-const formatter = new Intl.DateTimeFormat(locale, {
-  dateStyle: "medium",
-});
 ---
 
 {
   entries.length > 0 ? (
-    <div class="grid gap-4 sm:gap-5">
-      {entries.map((entry) => (
-        <a
-          href={entry.href}
-          class="group block overflow-hidden rounded-3xl border border-border/70 bg-card/80 p-5 shadow-xs transition-transform duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md motion-reduce:transform-none sm:p-6"
-        >
-          <div class="flex flex-col gap-4">
-            <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span class="rounded-full bg-muted px-3 py-1 font-medium">
-                {formatter.format(entry.publishedAt)}
-              </span>
-              <span class="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/90">
-                {entry.tag}
-              </span>
-            </div>
-            <div class="space-y-3">
-              <h2 class="text-2xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-foreground/85">
-                {entry.title}
-              </h2>
-              <p class="max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-                {entry.summary}
-              </p>
-            </div>
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-              {t(locale, "newsReadMore")}
-              <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">
-                →
-              </span>
-            </span>
+    <ul>
+      {entries.map(({ href, publishedAt, summary, tag, title }) => (
+        <li class="ruled-row relative gap-y-2">
+          <NewsMeta locale={locale} publishedAt={publishedAt} tag={tag} />
+          <div class="max-w-2xl [word-break:auto-phrase]">
+            <h2 class="text-pretty text-xl font-semibold leading-snug text-foreground">
+              <a
+                class="decoration-[#55c2f1] decoration-2 underline-offset-4 after:absolute after:inset-0 hover:underline"
+                href={href}
+              >
+                {title}
+              </a>
+            </h2>
+            <p class="mt-2 text-pretty text-base leading-relaxed text-muted-foreground">
+              {summary}
+            </p>
           </div>
-        </a>
+        </li>
       ))}
-    </div>
+    </ul>
   ) : (
     <EmptyState
       title={t(locale, "newsEmptyTitle")}

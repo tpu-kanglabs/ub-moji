@@ -8,7 +8,7 @@ test("renders localized news index and localized article detail", async ({
   await page.goto(`${appBasePath}/ja/news/`);
 
   await expect(
-    page.getByRole("heading", { name: "ニュースと更新情報" }),
+    page.getByRole("heading", { name: "ニュース", level: 1 }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: /バージョン 25.09のリリース/i }),

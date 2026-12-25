@@ -1,0 +1,19 @@
+---
+import type { Locale } from "@/lib/i18n";
+import { formatNewsDate } from "@/lib/news";
+
+type Props = {
+  locale: Locale;
+  publishedAt: Date;
+  tag: string;
+};
+
+const { locale, publishedAt, tag } = Astro.props;
+---
+
+<p class="flex gap-x-3 text-sm leading-relaxed text-muted-foreground md:flex-col">
+  <time class="text-foreground" datetime={publishedAt.toISOString().slice(0, 10)}>
+    {formatNewsDate(publishedAt, locale)}
+  </time>
+  <span>{tag}</span>
+</p>
