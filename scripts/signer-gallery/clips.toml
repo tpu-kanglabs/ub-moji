@@ -1,0 +1,43 @@
+# Signers of the gallery, in the order they appear: top left, top right, bottom
+# left, bottom right.
+#
+#   id     random name, resolved by clips.local.toml (see below)
+#   cuff   where the sleeve starts, in palm lengths from the wrist
+#   clips  first and last frame of every character in its recording, at 30 fps:
+#          from the hand taking its shape to the end of its movement
+#
+# Only use signers who agreed to face visibility, and only recordings whose
+# publication the authors have approved.
+#
+# File names in the dataset contain participant ids, so they must never be
+# committed. Give each signer a random id (`openssl rand -hex 4`) and list the
+# recording of each character, below continuous/videos, in clips.local.toml,
+# which git ignores:
+#
+#   <random id> = ["sequences/<file name>.mp4", ...]
+
+# "Japanese". Its characters all differ: に and ほ are held, ん and ご move.
+word = "にほんご"
+# The frame that stands for each character. The held ones are settled at the
+# end, ん is complete once the finger is up again, and ご starts in its shape.
+still = ["last", "last", "last", "first"]
+
+[[signers]]
+id = "220f62a5"
+cuff = 1.3
+clips = [[29, 44], [109, 131], [48, 78], [155, 172]]
+
+[[signers]]
+id = "af1a4216"
+cuff = 0.62
+clips = [[32, 57], [144, 164], [29, 53], [153, 176]]
+
+[[signers]]
+id = "ab0fbe4c"
+cuff = 1.0
+clips = [[34, 52], [115, 134], [83, 111], [168, 194]]
+
+[[signers]]
+id = "d0259953"
+cuff = 1.0
+clips = [[17, 35], [60, 75], [36, 53], [88, 102]]

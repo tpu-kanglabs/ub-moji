@@ -63,38 +63,49 @@ for (const viewport of [
   test(`hero shows every kana whole at ${viewport.width}px`, async ({
     page,
   }) => {
-    await page.setViewportSize(viewport);
-    await page.goto(`${appBasePath}/ja/`);
-    await expect(page.getByTestId("hero")).toHaveAttribute(
-      "data-intro",
-      "playing",
-    );
     // Collect the outermost edges of the kana for as long as they are shown.
-    const room = await page.evaluate(async () => {
+    // Start with the document: page.goto() waits for every image to load, by
+    // which time the first kana may be gone.
+    await page.addInitScript(() => {
       const box = (selector: string) =>
         document.querySelector(selector)?.getBoundingClientRect() as DOMRect;
-      const top = box("header").bottom;
-      const bottom = box("h1").top;
       const seen = new Set<Element>();
       let least = Number.POSITIVE_INFINITY;
-      while (document.querySelector("[data-hero-sign]")) {
-        for (const sign of document.querySelectorAll(
-          '[data-hero-sign][visibility="visible"]',
-        )) {
-          seen.add(sign);
-          const kana = sign.getBoundingClientRect();
-          least = Math.min(
-            least,
-            kana.top - top,
-            bottom - kana.bottom,
-            kana.left,
-            innerWidth - kana.right,
-          );
-        }
-        await new Promise(requestAnimationFrame);
-      }
-      return { least, signs: seen.size };
+      const room = new Promise((resolve) => {
+        const sample = () => {
+          if (seen.size > 0 && !document.querySelector("[data-hero-sign]")) {
+            resolve({ least, signs: seen.size });
+            return;
+          }
+          for (const sign of document.querySelectorAll(
+            '[data-hero-sign][visibility="visible"]',
+          )) {
+            seen.add(sign);
+            const kana = sign.getBoundingClientRect();
+            least = Math.min(
+              least,
+              kana.top - box("header").bottom,
+              box("h1").top - kana.bottom,
+              kana.left,
+              innerWidth - kana.right,
+            );
+          }
+          requestAnimationFrame(sample);
+        };
+        sample();
+      });
+      Object.assign(window, { room });
     });
+    await page.setViewportSize(viewport);
+    await page.goto(`${appBasePath}/ja/`);
+    const room = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            room: Promise<{ least: number; signs: number }>;
+          }
+        ).room,
+    );
     expect(room.signs).toBe(4);
     expect(room.least).toBeGreaterThan(8);
   });

@@ -29,9 +29,7 @@ import argparse
 import hashlib
 import json
 import re
-import subprocess
-import tomllib
-import urllib.request
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
@@ -42,12 +40,13 @@ import numpy as np
 import onnxruntime
 
 HERE = Path(__file__).parent
-CACHE = Path.home() / ".cache" / "ub-moji-hero"
+sys.path.insert(0, str(HERE.parent))
+from footage import CACHE, FPS, encode, find_segments, load_toml, model_path  # noqa: E402
+
 SHAPES = HERE.parents[1] / "src" / "lib" / "hero" / "shapes.json"
 TIMING = SHAPES.with_name("footage.json")
 OUTPUT = HERE.parents[1] / "src" / "assets" / "hero-hands.mp4"
 
-FPS = 30
 SIZE = 640
 # WCAG 2.3.1 allows three flashes, or six light-dark swings, per second.
 MIN_SHOT_FRAMES = FPS // 6
@@ -68,46 +67,11 @@ SIGN_BGR = np.array([229, 182, 73], np.float32)  # the same blue, slightly deepe
 # Margins around the face mesh, as a fraction of its size: hair, ears, chin.
 HEAD_MARGIN_TOP, HEAD_MARGIN_SIDE, HEAD_MARGIN_BOTTOM = 0.4, 0.2, 0.08
 
-MEDIAPIPE_MODELS = "https://storage.googleapis.com/mediapipe-models"
-MODELS = {
-    "hand.task": f"{MEDIAPIPE_MODELS}/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-    "face.task": f"{MEDIAPIPE_MODELS}/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-    "matte.onnx": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
-}
-
 vision = mp.tasks.vision
-
-
-def model_path(name: str) -> str:
-    path = CACHE / name
-    if not path.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        print(f"downloading {name}")
-        partial = path.with_suffix(".part")
-        urllib.request.urlretrieve(MODELS[name], partial)
-        partial.rename(path)
-    return str(path)
 
 
 def base_options(name: str):
     return mp.tasks.BaseOptions(model_asset_path=model_path(name))
-
-
-def load_toml(path: Path) -> dict:
-    with open(path, "rb") as file:
-        return tomllib.load(file)
-
-
-def find_segments(dataset: Path) -> dict[str, tuple[Path, list[float]]]:
-    """Map every annotation id to its source video and time span."""
-    videos = {p.stem: p for p in (dataset / "continuous" / "videos").rglob("*.mp4")}
-    annotations = load_toml(dataset / "annotations.toml")
-    return {
-        item["annotation_id"]: (videos[video], item["segment"])
-        for video, entry in annotations.items()
-        if video in videos
-        for item in entry.get("annotations", [])
-    }
 
 
 def read_frames(video: Path, segment: list[float], count: int) -> list[np.ndarray]:
@@ -360,16 +324,6 @@ def leave(pixels: np.ndarray, alpha: np.ndarray, backdrop: np.ndarray) -> list[n
         np.mean([moved(min((i + m) / (EXIT_FRAMES - 1), 1)) for m in moments], axis=0)
         for i in range(EXIT_FRAMES)
     ]
-
-
-def encode(frames: list[np.ndarray], output: Path) -> None:
-    command = (
-        f"ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {SIZE}x{SIZE} -r {FPS} -i - "
-        "-vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p "
-        "-colorspace bt709 -color_primaries bt709 -color_trc bt709 "
-        "-c:v libx264 -preset veryslow -crf 24 -map_metadata -1 -an -movflags +faststart"
-    ).split()
-    subprocess.run([*command, str(output)], input=b"".join(np.clip(f, 0, 255).astype(np.uint8).tobytes() for f in frames), check=True)
 
 
 def main() -> None:

@@ -50,6 +50,27 @@ uv run scripts/hero-video/build.py /path/to/ub-MOJI
 
 After regenerating them, format the JSON files with `pnpm exec biome format --write src/lib/hero`.
 
+## Signer gallery
+
+Below the hero, four signers show the characters of one word, one character at a time.
+
+| Part                  | Source                                          | Output                                                                |
+| --------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
+| Stills and videos     | `scripts/signer-gallery/clips.toml`, `build.py` | `src/assets/signer-gallery` and `src/lib/signer-gallery/gallery.json` |
+| Layout and its shares | `src/components/home/SignerGallery.astro`       | –                                                                     |
+| Playback              | `src/lib/signer-gallery/player.ts`              | –                                                                     |
+
+To change the footage, edit `clips.toml` and run the build. It needs an NVIDIA GPU and takes a few minutes, later runs about one:
+
+```sh
+uv run scripts/signer-gallery/build.py /path/to/ub-MOJI
+pnpm exec biome format --write src/lib/signer-gallery
+```
+
+- Only use signers who agreed to face visibility. Recordings outside a public release also need the approval of the authors. Random ids work as above. The mapping goes to `scripts/signer-gallery/clips.local.toml`.
+- Only the hand is taken from a recording. The outline behind it is drawn from a mask without the head. The build stops if a hand touches the face, but always check every frame of the result yourself before publishing it.
+- Videos keep the crop fixed and the speed of the recording.
+
 ## Contributing
 
 Contributions are welcome! Please read the [contributing guide](https://github.com/tpu-kanglabs/.github/blob/main/.github/CONTRIBUTING.md) for details.
