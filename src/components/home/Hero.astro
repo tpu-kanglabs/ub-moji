@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import logo from "@/assets/logo.png";
+import Authors from "@/components/home/Authors.astro";
 import HeroWordmark from "@/components/home/HeroWordmark.astro";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/lib/i18n";
@@ -20,7 +21,7 @@ const { locale } = Astro.props;
   data-testid="hero"
 >
   <div
-    class="mx-auto flex h-[min(68vw,17rem,60svh)] w-full max-w-5xl items-center justify-center px-4"
+    class="mx-auto flex h-[min(60vw,15rem,60svh)] w-full max-w-5xl items-center justify-center px-4"
     data-hero-stage
   >
     <div class="flex w-[min(84vw,28rem)] items-center gap-[4%]">
@@ -39,12 +40,13 @@ const { locale } = Astro.props;
   </div>
 
   <div
-    class="relative mx-auto flex w-full max-w-5xl flex-col items-center px-4 pb-16 pt-6 text-center [word-break:auto-phrase] md:pb-20"
+    class="relative mx-auto flex w-full max-w-5xl flex-col items-center px-4 pb-16 pt-4 text-center [word-break:auto-phrase] md:pb-20"
     data-testid="dataset-overview"
   >
     <h1 class="text-balance text-xl font-semibold leading-snug text-foreground sm:text-2xl">
       {t(locale, "datasetTitle")}
     </h1>
+    <Authors locale={locale} />
     <a
       class={cn(buttonVariants({ size: "lg" }), "mt-8 h-11 px-5 text-base")}
       href="https://huggingface.co/datasets/kanglabs/ub-MOJI"
