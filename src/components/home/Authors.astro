@@ -1,0 +1,32 @@
+---
+import { authors } from "@/lib/authors";
+import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+---
+
+<ul
+  class="mt-4 flex max-w-72 flex-wrap justify-center gap-x-6 text-base text-foreground sm:max-w-none"
+  aria-label={t(locale, "authorSectionTitle")}
+>
+  {authors.map(({ name, url }) => (
+    <li class="py-1">
+      {url ? (
+        <a
+          class="underline-offset-4 transition hover:text-foreground/80 hover:underline"
+          href={url}
+        >
+          {name}
+        </a>
+      ) : (
+        name
+      )}
+    </li>
+  ))}
+</ul>
+<p class="mt-1 text-sm text-muted-foreground">{t(locale, "authorSectionAffiliation")}</p>

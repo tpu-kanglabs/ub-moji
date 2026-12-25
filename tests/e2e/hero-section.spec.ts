@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { authors } from "../../src/lib/authors";
 import { t } from "../../src/lib/i18n";
 
 const appBasePath = "/ub-moji";
@@ -52,6 +53,34 @@ for (const { path, locale } of [
 
     await expectFinishedWordmark(page);
     await expect(page.getByTestId("hero-video")).toHaveCount(0);
+  });
+}
+
+for (const { path, locale } of [
+  { path: "/", locale: "en" },
+  { path: "/ja/", locale: "ja" },
+] as const) {
+  test(`hero names the authors and their affiliation at ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(`${appBasePath}${path}`);
+
+    // Exactly one list on the page: the authors appear in the hero only.
+    const list = page.getByRole("list", {
+      name: t(locale, "authorSectionTitle"),
+      exact: true,
+    });
+    await expect(list.getByRole("listitem")).toHaveText(
+      authors.map(({ name }) => name),
+    );
+    for (const { name, url } of authors) {
+      const link = list.getByRole("link", { name, exact: true });
+      if (url) await expect(link).toHaveAttribute("href", url);
+      else await expect(link).toHaveCount(0);
+    }
+    await expect(
+      page.getByTestId("hero").getByText(t(locale, "authorSectionAffiliation")),
+    ).toBeVisible();
   });
 }
 
