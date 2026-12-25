@@ -4,6 +4,7 @@ import logo from "@/assets/logo.png";
 import Authors from "@/components/home/Authors.astro";
 import HeroWordmark from "@/components/home/HeroWordmark.astro";
 import { buttonVariants } from "@/components/ui/button";
+import { datasetUrl } from "@/lib/dataset";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ const { locale } = Astro.props;
     <Authors locale={locale} />
     <a
       class={cn(buttonVariants({ size: "lg" }), "mt-8 h-11 px-5 text-base")}
-      href="https://huggingface.co/datasets/kanglabs/ub-MOJI"
+      href={datasetUrl}
     >
       {t(locale, "heroDatasetCta")}
     </a>

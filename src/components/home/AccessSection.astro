@@ -1,0 +1,71 @@
+---
+import HomeSection from "@/components/home/HomeSection.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { datasetUrl } from "@/lib/dataset";
+import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+
+const terms = ["Purpose", "Privacy", "Sharing", "Citation"];
+const row =
+  "grid gap-x-8 gap-y-4 border-t border-border py-7 md:grid-cols-[15rem_1fr] md:py-8";
+const heading = "text-xl font-semibold text-foreground";
+const body = "text-pretty text-base leading-relaxed text-foreground";
+const link =
+  "inline-block py-1 text-sm font-medium text-foreground underline decoration-muted-foreground/60 underline-offset-4 transition-colors hover:decoration-foreground";
+---
+
+<HomeSection
+  id="dataset-access"
+  title={t(locale, "accessTitle")}
+  intro={t(locale, "accessIntro")}
+  testId="dataset-access"
+>
+  <div class="mt-10 [word-break:auto-phrase] md:mt-12 [&:lang(en)]:[word-break:normal]">
+    <div class={row}>
+      <h3 class={heading}>{t(locale, "accessGetTitle")}</h3>
+      <div>
+        <p class={body}>{t(locale, "accessGetBody")}</p>
+        <a
+          class={cn(buttonVariants({ size: "lg" }), "mt-5 h-11 px-5 text-base")}
+          href={datasetUrl}
+        >
+          {t(locale, "heroDatasetCta")}
+        </a>
+      </div>
+    </div>
+
+    <div class={row}>
+      <h3 class={heading}>{t(locale, "accessTermsTitle")}</h3>
+      <div>
+        <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          {terms.map((term) => (
+            <div>
+              <dt class="text-base font-medium text-foreground">{t(locale, `access${term}`)}</dt>
+              <dd class="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
+                {t(locale, `access${term}Body`)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <a class={cn(link, "mt-5")} href={`${datasetUrl}/blob/main/LICENSE.md`}>
+          {t(locale, "accessTermsLink")}
+        </a>
+      </div>
+    </div>
+
+    <div class={row}>
+      <h3 class={heading}>{t(locale, "accessCardTitle")}</h3>
+      <div>
+        <p class={body}>{t(locale, "accessCardBody")}</p>
+        <a class={cn(link, "mt-3")} href={`${datasetUrl}#data-structure`}>
+          {t(locale, "accessCardLink")}
+        </a>
+      </div>
+    </div>
+  </div>
+</HomeSection>
