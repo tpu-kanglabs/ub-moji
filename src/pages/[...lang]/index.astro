@@ -1,8 +1,9 @@
 ---
+import AccessSection from "@/components/home/AccessSection.astro";
+import CitationSection from "@/components/home/CitationSection.astro";
 import DatasetOverview from "@/components/home/DatasetOverview.astro";
 import Hero from "@/components/home/Hero.astro";
 import SignerGallery from "@/components/home/SignerGallery.astro";
-import UbMojiDatasetSection from "@/components/home/UbMojiDatasetSection.astro";
 import Layout from "@/layouts/main.astro";
 import { resolveLocale } from "@/lib/i18n";
 import { getLangStaticPaths } from "@/lib/routes";
@@ -16,5 +17,6 @@ const locale = resolveLocale(Astro.params.lang);
   <Hero locale={locale} />
   <SignerGallery locale={locale} />
   <DatasetOverview locale={locale} />
-  <UbMojiDatasetSection locale={locale} />
+  <AccessSection locale={locale} />
+  <CitationSection locale={locale} />
 </Layout>

@@ -11,7 +11,7 @@ test("dataset overview renders on default locale", async ({ page }) => {
 
   await expect(section).toContainText(t("en", "datasetTitle"));
 
-  const cta = page.locator(
+  const cta = section.locator(
     'a[href="https://huggingface.co/datasets/kanglabs/ub-MOJI"]',
   );
   await expect(cta).toBeVisible();
@@ -25,7 +25,7 @@ test("dataset overview renders on Japanese locale", async ({ page }) => {
 
   await expect(section).toContainText(t("ja", "datasetTitle"));
 
-  const cta = page.locator(
+  const cta = section.locator(
     'a[href="https://huggingface.co/datasets/kanglabs/ub-MOJI"]',
   );
   await expect(cta).toBeVisible();

@@ -1,163 +1,149 @@
 ---
 import { Code } from "astro:components";
 import { getCollection } from "astro:content";
+import HomeSection from "@/components/home/HomeSection.astro";
+import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
 
 const entries = (await getCollection("citations"))
   .sort((a, b) => a.data.order - b.data.order)
-  .map(({ data }) => {
-    const trimmedContent = data.content.trim();
-    const displayText =
-      trimmedContent.length > 0 ? trimmedContent : data.placeholder;
-
-    return {
-      label: data.label,
-      displayText,
-    };
-  });
-
-const initialTab = entries[0]?.label ?? "";
-const language = "bibtex";
+  .map(({ data }) => ({
+    label: t(locale, `citation${data.label}`),
+    text: data.content.trim() || data.placeholder,
+  }));
 ---
 
-<section
-  class="w-full"
-  data-testid="citation-section"
-  data-copied-text={t(locale, "citationCopied")}
-  data-copy-failed-text={t(locale, "citationCopyFailed")}
+<HomeSection
+  id="citation"
+  title={t(locale, "citationTitle")}
+  intro={t(locale, "citationDescription")}
+  testId="citation-section"
 >
-  <div class="text-card-foreground">
-    <div class="flex flex-col gap-4 py-2 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-1.5">
-        <h2 class="text-balance text-2xl font-semibold tracking-[0.02em] text-foreground sm:text-3xl">{t(locale, "citationTitle")}</h2>
-        <p class="text-sm text-muted-foreground">
-          {t(locale, "citationDescription")}
-        </p>
-      </div>
-      <div class="flex flex-col items-start gap-1 sm:items-end">
-        <button
-          type="button"
-          class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-          data-copy-button
-        >
-          {t(locale, "citationCopyButton")}
-        </button>
-        <span
-          role="status"
-          aria-live="polite"
-          class="min-h-4 text-xs text-muted-foreground"
-          data-copy-feedback
-        ></span>
-      </div>
-    </div>
-
-    <div class="py-4">
+  <div
+    class="mt-8 md:mt-10"
+    data-citation
+    data-copied-text={t(locale, "citationCopied")}
+    data-copy-failed-text={t(locale, "citationCopyFailed")}
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div
         role="tablist"
         aria-label={t(locale, "citationEntriesLabel")}
-        class="mb-4 inline-flex h-10 items-center justify-start gap-6 border-b border-border"
+        class="flex h-11 gap-4 sm:gap-6"
       >
-        {entries.map((entry, index) => {
-          const isActive = entry.label === initialTab;
-
-          return (
-            <button
-              type="button"
-              id={`citation-tab-${index}`}
-              role="tab"
-              aria-selected={isActive ? "true" : "false"}
-              aria-controls={`citation-panel-${index}`}
-              tabindex={isActive ? "0" : "-1"}
-              data-tab-trigger
-              data-tab-target={entry.label}
-              class:list={[
-                "inline-flex h-full items-center border-b-2 px-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                isActive
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              ]}
-            >
-              {entry.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {entries.map((entry, index) => {
-        const isActive = entry.label === initialTab;
-
-        return (
-          <div
-            id={`citation-panel-${index}`}
-            role="tabpanel"
-            aria-labelledby={`citation-tab-${index}`}
-            hidden={!isActive}
-            data-tab-panel
-            data-tab-value={entry.label}
-            data-copy-text={entry.displayText}
+        {entries.map(({ label }, index) => (
+          <button
+            type="button"
+            id={`citation-tab-${index}`}
+            role="tab"
+            aria-selected={index === 0 ? "true" : "false"}
+            aria-controls={`citation-panel-${index}`}
+            tabindex={index === 0 ? "0" : "-1"}
+            class="cursor-pointer whitespace-nowrap border-b-2 border-transparent text-base font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-selected:border-[#55c2f1] aria-selected:text-foreground"
           >
-            <div class="overflow-hidden rounded-xl border border-border">
-              <div class="[&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:p-4 [&_code]:text-[0.8rem] sm:[&_code]:text-sm">
-                <Code code={entry.displayText} lang={language} theme="github-light" />
-              </div>
-            </div>
-          </div>
-        );
-      })}
+            {label}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        class={cn(buttonVariants({ variant: "outline" }), "h-10 cursor-pointer rounded-full px-3 sm:px-4")}
+        data-copy-button
+      >
+        {t(locale, "citationCopyButton")}
+      </button>
     </div>
+
+    {entries.map(({ text }, index) => (
+      <div
+        id={`citation-panel-${index}`}
+        role="tabpanel"
+        aria-labelledby={`citation-tab-${index}`}
+        hidden={index !== 0}
+        data-copy-text={text}
+        class="code mt-4 overflow-hidden rounded-xl bg-muted/60"
+      >
+        <Code code={text} lang="bibtex" theme="css-variables" />
+      </div>
+    ))}
+
+    <p
+      role="status"
+      class="mt-3 min-h-5 text-right text-sm text-muted-foreground"
+      data-copy-feedback
+    ></p>
   </div>
-</section>
+</HomeSection>
+
+<style>
+  /* Neutral colours of the page, which follow the light or dark theme. */
+  .code {
+    --astro-code-foreground: var(--foreground);
+    --astro-code-background: transparent;
+    --astro-code-token-constant: var(--foreground);
+    --astro-code-token-string: var(--foreground);
+    --astro-code-token-string-expression: var(--foreground);
+    --astro-code-token-comment: var(--muted-foreground);
+    --astro-code-token-keyword: var(--muted-foreground);
+    --astro-code-token-parameter: var(--foreground);
+    --astro-code-token-function: var(--foreground);
+    --astro-code-token-punctuation: var(--muted-foreground);
+    --astro-code-token-link: var(--foreground);
+  }
+
+  .code :global(pre) {
+    margin: 0;
+    padding: 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+</style>
 
 <script>
-  const root = document.querySelector("[data-testid='citation-section']");
+  const root = document.querySelector<HTMLElement>("[data-citation]");
 
-  if (root instanceof HTMLElement) {
-    const triggers = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-tab-trigger]"),
-    );
-    const panels = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-tab-panel]"),
-    );
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLElement>("[role='tab']")];
+    const panels = [
+      ...root.querySelectorAll<HTMLElement>("[role='tabpanel']"),
+    ];
     const copyButton = root.querySelector("[data-copy-button]");
     const feedback = root.querySelector("[data-copy-feedback]");
     let feedbackTimeout: number | null = null;
 
-    const setActiveTab = (value: string) => {
-      triggers.forEach((trigger) => {
-        const isActive = trigger.dataset.tabTarget === value;
-        trigger.setAttribute("aria-selected", isActive ? "true" : "false");
-        trigger.setAttribute("tabindex", isActive ? "0" : "-1");
-        trigger.classList.toggle("border-primary", isActive);
-        trigger.classList.toggle("text-foreground", isActive);
-        trigger.classList.toggle("border-transparent", !isActive);
-        trigger.classList.toggle("text-muted-foreground", !isActive);
+    const select = (selected: number) => {
+      tabs.forEach((tab, index) => {
+        tab.setAttribute("aria-selected", String(index === selected));
+        tab.tabIndex = index === selected ? 0 : -1;
       });
-
-      panels.forEach((panel) => {
-        panel.hidden = panel.dataset.tabValue !== value;
+      panels.forEach((panel, index) => {
+        panel.hidden = index !== selected;
       });
     };
 
-    const getActivePanel = () => {
-      return panels.find((panel) => !panel.hidden);
-    };
-
-    triggers.forEach((trigger) => {
-      trigger.addEventListener("click", () => {
-        const value = trigger.dataset.tabTarget;
-        if (value) {
-          setActiveTab(value);
-        }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", (event) => {
+        const target = {
+          ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        select(target);
+        tabs[target].focus();
       });
     });
 
     copyButton?.addEventListener("click", async () => {
-      const activePanel = getActivePanel();
-      const copyText = activePanel?.dataset.copyText;
+      const copyText = panels.find((panel) => !panel.hidden)?.dataset.copyText;
 
       if (!copyText || !(feedback instanceof HTMLElement)) {
         return;
