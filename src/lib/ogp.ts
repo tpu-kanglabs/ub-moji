@@ -236,6 +236,7 @@ export async function generateArticleOgp({
           backgroundColor: "#ffffff",
           display: "flex",
           flexDirection: "column",
+          boxSizing: "border-box",
           padding: "72px 88px",
           fontFamily,
           justifyContent: "space-between",
