@@ -38,6 +38,13 @@ export function buildNewsArticlePath(
   return `${buildSectionIndexPath("news", locale, basePath)}${slug}/`;
 }
 
+export function buildDefaultOgImagePath(
+  locale: Locale,
+  basePath = "/",
+): string {
+  return `${withTrailingSlash(basePath)}og/${locale}.png`;
+}
+
 export function buildNewsOgImagePath(
   locale: Locale,
   slug: string,

@@ -5,7 +5,7 @@ import GoogleAnalytics from "@/components/GoogleAnalytics.astro";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer.astro";
 import { resolveLocale, t } from "@/lib/i18n";
-import { withTrailingSlash } from "@/lib/routes";
+import { buildDefaultOgImagePath, withTrailingSlash } from "@/lib/routes";
 
 interface Props {
   lang?: string;
@@ -40,9 +40,10 @@ const canonicalURL = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).href
   : Astro.url.href;
 const ogLocale = locale === "ja" ? "ja_JP" : "en_US";
+const defaultOgImagePath = buildDefaultOgImagePath(locale, basePath);
 const defaultOgImageUrl = Astro.site
-  ? new URL(`${normalizedBase}og/default.png`, Astro.site).href
-  : `${normalizedBase}og/default.png`;
+  ? new URL(defaultOgImagePath, Astro.site).href
+  : defaultOgImagePath;
 const resolvedOgImage = ogImage ?? defaultOgImageUrl;
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 ---
