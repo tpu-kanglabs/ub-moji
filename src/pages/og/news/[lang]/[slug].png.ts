@@ -1,28 +1,23 @@
-import type { APIRoute } from "astro";
+import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { getCollection } from "astro:content";
-import { locales, resolveLocale } from "@/lib/i18n";
-import { findNewsVariant, getCanonicalNewsSlugs } from "@/lib/news";
+import { locales } from "@/lib/i18n";
+import { getNewsEntrySlug, getPublishedNewsEntries } from "@/lib/news";
 import { generateArticleOgp } from "@/lib/ogp";
 
 export async function getStaticPaths() {
   const entries = await getCollection("news");
-  const slugs = getCanonicalNewsSlugs(entries);
-  return locales.flatMap((lang) =>
-    slugs.map((slug) => ({ params: { lang, slug } })),
+  return locales.flatMap((locale) =>
+    getPublishedNewsEntries(entries, locale).map((entry) => ({
+      params: { lang: locale, slug: getNewsEntrySlug(entry) },
+      props: { locale, ...entry.data },
+    })),
   );
 }
 
-export const GET: APIRoute = async ({ params }) => {
-  const { lang, slug } = params;
-  const locale = resolveLocale(lang);
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-  const entries = await getCollection("news");
-  const entry = findNewsVariant(entries, slug ?? "", locale);
-
-  const title = entry?.data.title ?? slug ?? "";
-  const tag = entry?.data.tag ?? "";
-
-  const png = await generateArticleOgp({ title, tag, lang: locale });
+export const GET: APIRoute<Props> = async ({ props }) => {
+  const png = await generateArticleOgp(props);
   return new Response(new Uint8Array(png), {
     headers: { "Content-Type": "image/png" },
   });

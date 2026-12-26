@@ -1,4 +1,9 @@
-import { buildNewsArticlePath, buildSectionIndexPath } from "@/lib/routes";
+import {
+  buildDefaultOgImagePath,
+  buildNewsArticlePath,
+  buildNewsOgImagePath,
+  buildSectionIndexPath,
+} from "@/lib/routes";
 
 describe("buildSectionIndexPath", () => {
   it("builds the English news index path with a base path", () => {
@@ -40,6 +45,23 @@ describe("buildNewsArticlePath", () => {
   it("builds an article path using the default base path", () => {
     expect(buildNewsArticlePath("en", "some-article")).toBe(
       "/news/some-article/",
+    );
+  });
+});
+
+describe("Open Graph image paths", () => {
+  it("builds one default image path per language", () => {
+    expect(buildDefaultOgImagePath("en", "/ub-moji")).toBe(
+      "/ub-moji/og/en.png",
+    );
+    expect(buildDefaultOgImagePath("ja", "/ub-moji/")).toBe(
+      "/ub-moji/og/ja.png",
+    );
+  });
+
+  it("builds the image path of a news article", () => {
+    expect(buildNewsOgImagePath("ja", "release-2609", "/ub-moji")).toBe(
+      "/ub-moji/og/news/ja/release-2609.png",
     );
   });
 });
