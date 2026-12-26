@@ -1,7 +1,7 @@
 ---
 import HomeSection from "@/components/home/HomeSection.astro";
 import { buttonVariants } from "@/components/ui/button";
-import { datasetUrl } from "@/lib/dataset";
+import { datasetTermsUrl, datasetUrl } from "@/lib/dataset";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ const link = "underlined-link inline-block py-1 text-sm";
             </div>
           ))}
         </dl>
-        <a class={cn(link, "mt-5")} href={`${datasetUrl}/blob/main/LICENSE.md`}>
+        <a class={cn(link, "mt-5")} href={datasetTermsUrl}>
           {t(locale, "accessTermsLink")}
         </a>
       </div>

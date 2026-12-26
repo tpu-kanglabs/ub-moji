@@ -7,13 +7,15 @@ import SignerGallery from "@/components/home/SignerGallery.astro";
 import Layout from "@/layouts/main.astro";
 import { resolveLocale } from "@/lib/i18n";
 import { getLangStaticPaths } from "@/lib/routes";
+import { describeDataset } from "@/lib/structured-data";
 
 export const getStaticPaths = getLangStaticPaths;
 
 const locale = resolveLocale(Astro.params.lang);
+const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<Layout lang={locale}>
+<Layout lang={locale} structuredData={describeDataset(locale, url)}>
   <Hero locale={locale} />
   <SignerGallery locale={locale} />
   <DatasetOverview locale={locale} />

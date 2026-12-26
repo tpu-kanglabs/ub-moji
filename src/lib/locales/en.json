@@ -1,6 +1,6 @@
 {
   "siteName": "ub-MOJI",
-  "siteTagline": "Japanese fingerspelling dataset",
+  "siteTitle": "ub-MOJI: A video dataset of Japanese fingerspelling",
   "siteDescription": "A publicly available, temporally annotated video dataset of Japanese fingerspelling for sign language recognition and sequence modeling.",
   "navHome": "Home",
   "navNews": "News",
@@ -17,7 +17,7 @@
   "galleryPlayAll": "Play all four",
   "galleryNote": "The recordings in the dataset also show the faces of participants who agreed to it. To protect privacy, this preview shows only the hands and reduces the body to a blurred outline.",
   "overviewTitle": "Dataset overview",
-  "overviewVersion": "Based on public release {version}",
+  "overviewIntro": "ub-MOJI is a video dataset of Japanese fingerspelling for sign language recognition research. The figures are for release {version}.",
   "overviewVideos": "Videos",
   "overviewIntervals": "Annotated intervals",
   "overviewClasses": "Fingerspelling classes",

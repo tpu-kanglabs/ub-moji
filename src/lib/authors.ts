@@ -3,6 +3,8 @@ export type Author = {
   url?: string;
 };
 
+export const labUrl = "https://www.kanglabs.net/";
+
 export type AuthorList = Author[];
 
 export const authors: AuthorList = [

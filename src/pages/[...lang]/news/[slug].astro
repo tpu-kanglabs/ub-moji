@@ -10,6 +10,7 @@ import {
   type NewsEntry,
 } from "@/lib/news";
 import { buildNewsOgImagePath, toLangParam } from "@/lib/routes";
+import { describeNewsArticle } from "@/lib/structured-data";
 import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -39,13 +40,30 @@ if (articleState.kind === "available") {
 
 const seoTitle = articleEntry?.data.title;
 const seoDescription = articleEntry?.data.summary;
-const ogImageUrl =
-  articleState.kind === "available" && Astro.site
-    ? new URL(buildNewsOgImagePath(locale, slug, basePath), Astro.site).href
+const ogImageUrl = articleEntry
+  ? new URL(buildNewsOgImagePath(locale, slug, basePath), Astro.site).href
+  : undefined;
+const structuredData =
+  articleEntry && ogImageUrl
+    ? describeNewsArticle({
+        article: articleEntry.data,
+        image: ogImageUrl,
+        locale,
+        url: new URL(Astro.url.pathname, Astro.site).href,
+      })
     : undefined;
 ---
 
-<Layout lang={locale} title={seoTitle} description={seoDescription} ogType={articleState.kind === "available" ? "article" : "website"} ogImage={ogImageUrl}>
+<Layout
+  lang={locale}
+  title={seoTitle}
+  description={seoDescription}
+  noindex={!articleEntry}
+  ogType={articleEntry ? "article" : "website"}
+  ogImage={ogImageUrl}
+  availableLocales={articleState.kind === "missing" ? [] : articleState.availableLocales}
+  structuredData={structuredData}
+>
   {
     articleState.kind === "available" && articleEntry && Content ? (
       <NewsArticle
