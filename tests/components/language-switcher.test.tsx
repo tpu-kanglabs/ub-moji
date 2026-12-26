@@ -1,34 +1,33 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import Header from "../../src/components/Header";
 
-describe("Header language switcher", () => {
-  it("renders language options as locale links and marks the current one", async () => {
-    const user = userEvent.setup();
-    render(<Header locale="en" pathname="/en/" />);
+describe("Header language menu", () => {
+  it.each([
+    ["en", "/ub-moji/", "/ub-moji/", "/ub-moji/ja/"],
+    ["ja", "/ub-moji/ja/", "/ub-moji/", "/ub-moji/ja/"],
+    ["en", "/ub-moji/news/a/", "/ub-moji/news/a/", "/ub-moji/ja/news/a/"],
+    ["ja", "/ub-moji/ja/news/a/", "/ub-moji/news/a/", "/ub-moji/ja/news/a/"],
+  ] as const)(
+    "on %s %s links to the page in each language",
+    (locale, pathname, english, japanese) => {
+      render(
+        <Header basePath="/ub-moji" locale={locale} pathname={pathname} />,
+      );
 
-    await user.click(screen.getByRole("button", { name: "Language" }));
-    const items = await screen.findAllByRole("menuitem");
-
-    expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent("English");
-    expect(items[1]).toHaveTextContent("日本語");
-    expect(items[0]).toHaveAttribute("href", "/");
-    expect(items[0]).toHaveAttribute("aria-current", "true");
-    expect(items[1]).toHaveAttribute("href", "/ja/");
-    expect(items[1]).not.toHaveAttribute("aria-current");
-  });
-
-  it("renders localized labels and checks the Japanese path on the ja locale", async () => {
-    const user = userEvent.setup();
-    render(<Header locale="ja" pathname="/ja/" />);
-
-    await user.click(screen.getByRole("button", { name: "言語" }));
-    const items = await screen.findAllByRole("menuitem");
-
-    expect(items[0]).toHaveTextContent("English");
-    expect(items[1]).toHaveTextContent("日本語");
-    expect(items[0]).not.toHaveAttribute("aria-current");
-    expect(items[1]).toHaveAttribute("aria-current", "true");
-  });
+      for (const [language, name, href] of [
+        ["en", "English", english],
+        ["ja", "日本語", japanese],
+      ]) {
+        const link = screen.getByRole("link", { name, hidden: true });
+        expect(link).toHaveAttribute("href", href);
+        expect(link).toHaveAttribute("lang", language);
+        expect(link).toHaveAttribute("hreflang", language);
+        if (language === locale) {
+          expect(link).toHaveAttribute("aria-current", "true");
+        } else {
+          expect(link).not.toHaveAttribute("aria-current");
+        }
+      }
+    },
+  );
 });

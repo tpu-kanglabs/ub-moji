@@ -9,7 +9,7 @@ Website for ub-MOJI, a Japanese fingerspelling video dataset.
 
 [![Dataset on HF](https://huggingface.co/datasets/huggingface/badges/resolve/main/dataset-on-hf-sm.svg)](https://huggingface.co/datasets/kanglabs/ub-MOJI)
 
-Powered by Astro, React, Tailwind CSS, Radix UI, Lucide Icons, and Biome.
+Powered by Astro, React, Tailwind CSS, Radix UI, and Biome.
 
 ## Commands
 

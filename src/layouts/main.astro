@@ -84,7 +84,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     />
   </head>
   <body class="flex min-h-svh flex-col">
-    <Header client:load basePath={basePath} locale={locale} pathname={pathname} />
+    <Header basePath={basePath} locale={locale} pathname={pathname} />
     <main class="flex-1">
       <slot />
     </main>
