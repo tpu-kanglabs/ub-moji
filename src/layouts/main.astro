@@ -4,8 +4,18 @@ import "@/styles/global.css";
 import GoogleAnalytics from "@/components/GoogleAnalytics.astro";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer.astro";
-import { resolveLocale, t } from "@/lib/i18n";
-import { buildDefaultOgImagePath, withTrailingSlash } from "@/lib/routes";
+import {
+  defaultLocale,
+  type Locale,
+  locales,
+  resolveLocale,
+  t,
+} from "@/lib/i18n";
+import {
+  buildDefaultOgImagePath,
+  buildLocalePath,
+  withTrailingSlash,
+} from "@/lib/routes";
 
 interface Props {
   lang?: string;
@@ -15,6 +25,10 @@ interface Props {
   nofollow?: boolean;
   ogType?: "website" | "article";
   ogImage?: string;
+  /** The languages this page is published in. */
+  availableLocales?: readonly Locale[];
+  /** A schema.org description of the page's subject. */
+  structuredData?: object;
 }
 
 const {
@@ -25,6 +39,8 @@ const {
   nofollow = false,
   ogType = "website",
   ogImage,
+  availableLocales = locales,
+  structuredData,
 } = Astro.props;
 const locale = resolveLocale(lang);
 const pathname = Astro.url.pathname;
@@ -32,13 +48,27 @@ const basePath = import.meta.env.BASE_URL;
 const normalizedBase = withTrailingSlash(basePath);
 const faviconHref = `${normalizedBase}favicon.ico`;
 
-const siteTitle = "ub-MOJI";
-const siteFullTitle = "ub-MOJI | AI Vision Lab";
+const siteTitle = t(locale, "siteName");
+const siteFullTitle = t(locale, "siteTitle");
 const siteDescription = t(locale, "siteDescription");
 const resolvedDescription = description ?? siteDescription;
 const canonicalURL = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).href
   : Astro.url.href;
+const localeUrl = (target: Locale) =>
+  new URL(buildLocalePath(pathname, target, basePath), Astro.site ?? Astro.url)
+    .href;
+const languageAlternates = noindex
+  ? []
+  : [
+      ...availableLocales.map((target) => ({
+        hrefLang: target as string,
+        href: localeUrl(target),
+      })),
+      ...(availableLocales.includes(defaultLocale)
+        ? [{ hrefLang: "x-default", href: localeUrl(defaultLocale) }]
+        : []),
+    ];
 const ogLocale = locale === "ja" ? "ja_JP" : "en_US";
 const defaultOgImagePath = buildDefaultOgImagePath(locale, basePath);
 const defaultOgImageUrl = Astro.site
@@ -62,6 +92,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
       canonical={canonicalURL}
       noindex={noindex}
       nofollow={nofollow}
+      languageAlternates={languageAlternates}
       extend={{
         meta: [
           { property: "og:type", content: ogType },
@@ -82,9 +113,19 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
         ],
       }}
     />
+    <link rel="sitemap" href={`${normalizedBase}sitemap-index.xml`} />
+    {
+      structuredData ? (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
+        />
+      ) : null
+    }
   </head>
   <body class="flex min-h-svh flex-col">
-    <Header client:load basePath={basePath} locale={locale} pathname={pathname} />
+    <Header basePath={basePath} locale={locale} pathname={pathname} />
     <main class="flex-1">
       <slot />
     </main>

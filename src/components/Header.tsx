@@ -1,22 +1,9 @@
-import { faLanguage } from "@fortawesome/free-solid-svg-icons";
-import { CheckIcon } from "lucide-react";
+import { faCheck, faLanguage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  defaultLocale,
-  isLocale,
-  type Locale,
-  resolveLocale,
-  t,
-} from "@/lib/i18n";
-import { buildSectionIndexPath, normalizeBasePath } from "@/lib/routes";
 import logoSrc from "@/assets/logo.png";
+import { Button } from "@/components/ui/button";
+import { type Locale, resolveLocale, t } from "@/lib/i18n";
+import { buildLocalePath, buildSectionIndexPath } from "@/lib/routes";
 
 type HeaderProps = {
   basePath?: string;
@@ -30,41 +17,6 @@ const languageNames: { locale: Locale; label: string }[] = [
   { locale: "ja", label: "日本語" },
 ];
 
-function stripBase(pathname: string, basePath: string): string {
-  const normalizedBase = normalizeBasePath(basePath);
-  if (normalizedBase && pathname.startsWith(normalizedBase)) {
-    const stripped = pathname.slice(normalizedBase.length);
-    return stripped.length ? stripped : "/";
-  }
-  return pathname;
-}
-
-function buildLocalePath(
-  pathname: string,
-  nextLocale: Locale,
-  basePath: string,
-): string {
-  const normalizedPath = stripBase(
-    pathname.startsWith("/") ? pathname : `/${pathname}`,
-    basePath,
-  );
-  const hadTrailingSlash = normalizedPath.endsWith("/");
-  const segments = normalizedPath.split("/").filter(Boolean);
-
-  if (segments.length > 0 && isLocale(segments[0])) {
-    segments.shift();
-  }
-
-  if (nextLocale !== defaultLocale) {
-    segments.unshift(nextLocale);
-  }
-
-  const rebuilt = segments.length
-    ? `/${segments.join("/")}${hadTrailingSlash ? "/" : ""}`
-    : "/";
-  return `${normalizeBasePath(basePath)}${rebuilt}`;
-}
-
 export default function Header({
   basePath = "/",
   locale,
@@ -74,18 +26,6 @@ export default function Header({
   const homeHref = buildLocalePath("/", currentLocale, basePath);
   const newsHref = buildSectionIndexPath("news", currentLocale, basePath);
   const papersHref = buildSectionIndexPath("papers", currentLocale, basePath);
-  const currentLanguagePath = buildLocalePath(
-    pathname,
-    currentLocale,
-    basePath,
-  );
-  const languageOptions = languageNames.map(
-    ({ locale: optionLocale, label }) => ({
-      value: buildLocalePath(pathname, optionLocale, basePath),
-      locale: optionLocale,
-      label,
-    }),
-  );
 
   return (
     <header
@@ -132,36 +72,42 @@ export default function Header({
         </nav>
 
         <div className="order-2 ml-auto md:order-none">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t(currentLocale, "languageLabel")}
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t(currentLocale, "languageLabel")}
+            popoverTarget="language-menu"
+          >
+            <FontAwesomeIcon icon={faLanguage} aria-hidden="true" />
+          </Button>
+          {/* A native popover, so that the links are always in the HTML and
+              open without JavaScript. It sits below the button. */}
+          <nav
+            id="language-menu"
+            popover="auto"
+            aria-label={t(currentLocale, "languageLabel")}
+            className="fixed inset-auto top-12 right-[max(1rem,calc(50%-31rem))] w-32 rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10"
+          >
+            {languageNames.map(({ locale: language, label }) => (
+              <a
+                key={language}
+                href={buildLocalePath(pathname, language, basePath)}
+                hrefLang={language}
+                lang={language}
+                aria-current={language === currentLocale ? "true" : undefined}
+                className="flex items-center justify-between rounded-md px-2 py-1.5 outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 aria-[current=true]:font-semibold"
               >
-                <FontAwesomeIcon icon={faLanguage} aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {languageOptions.map((option) => (
-                <DropdownMenuItem key={option.value} asChild>
-                  <a
-                    href={option.value}
-                    lang={option.locale}
-                    aria-current={
-                      option.value === currentLanguagePath ? "true" : undefined
-                    }
-                    className="justify-between aria-[current=true]:font-semibold"
-                  >
-                    {option.label}
-                    {option.value === currentLanguagePath && (
-                      <CheckIcon aria-hidden="true" className="size-4" />
-                    )}
-                  </a>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {label}
+                {language === currentLocale && (
+                  <FontAwesomeIcon
+                    icon={faCheck}
+                    aria-hidden="true"
+                    className="size-3"
+                  />
+                )}
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
     </header>

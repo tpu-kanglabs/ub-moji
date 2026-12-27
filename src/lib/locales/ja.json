@@ -1,6 +1,6 @@
 {
   "siteName": "ub-MOJI",
-  "siteTagline": "日本語指文字データセット",
+  "siteTitle": "ub-MOJI：日本語指文字の動画データセット",
   "siteDescription": "手話認識および系列モデリング研究のための、日本語指文字を対象とした時間アノテーション付きの公開動画データセット。",
   "navHome": "ホーム",
   "navNews": "ニュース",
@@ -17,7 +17,7 @@
   "galleryPlayAll": "4人を同時に再生",
   "galleryNote": "収録映像には、同意を得た参加者の顔も映っています。ここではプライバシー保護のため手の領域のみを表示し、体は輪郭をぼかした影に置き換えています。",
   "overviewTitle": "データセット概要",
-  "overviewVersion": "集計対象：公開版 {version}",
+  "overviewIntro": "ub-MOJIは、手話認識の研究を目的とした日本語指文字の動画データセットです。以下は公開版 {version} の集計です。",
   "overviewVideos": "収録動画数",
   "overviewIntervals": "アノテーション区間数",
   "overviewClasses": "指文字クラス数",

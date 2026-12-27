@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { labUrl } from "@/lib/authors";
 import { resolveLocale, t } from "@/lib/i18n";
 import logoSrc from "@/assets/logo.png";
 
@@ -32,7 +33,7 @@ const locale = resolveLocale(lang);
     </div>
     <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap text-muted-foreground">
       <a
-        href="https://www.kanglabs.net/"
+        href={labUrl}
         target="_blank"
         rel="noopener noreferrer"
         class="transition hover:text-foreground"
