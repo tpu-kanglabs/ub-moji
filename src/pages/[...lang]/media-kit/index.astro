@@ -1,0 +1,21 @@
+---
+import PageLayout from "@/components/PageLayout.astro";
+import MediaKit from "@/components/media-kit/MediaKit.astro";
+import Layout from "@/layouts/main.astro";
+import { resolveLocale, t } from "@/lib/i18n";
+import { getLangStaticPaths } from "@/lib/routes";
+
+export const getStaticPaths = getLangStaticPaths;
+
+const locale = resolveLocale(Astro.params.lang);
+---
+
+<Layout
+  lang={locale}
+  title={t(locale, "navMediaKit")}
+  description={t(locale, "mediaKitIntro")}
+>
+  <PageLayout title={t(locale, "navMediaKit")} intro={t(locale, "mediaKitIntro")}>
+    <MediaKit locale={locale} />
+  </PageLayout>
+</Layout>

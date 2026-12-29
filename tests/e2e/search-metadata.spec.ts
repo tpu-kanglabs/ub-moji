@@ -9,7 +9,13 @@ const readStructuredData = async (page: Page) =>
       "",
   );
 
-for (const path of ["", "news/", "papers/", "news/release-2609/"]) {
+for (const path of [
+  "",
+  "news/",
+  "papers/",
+  "media-kit/",
+  "news/release-2609/",
+]) {
   test(`both languages of /${path} name each other`, async ({ page }) => {
     for (const prefix of ["", "ja/"]) {
       await page.goto(`/ub-moji/${prefix}${path}`);

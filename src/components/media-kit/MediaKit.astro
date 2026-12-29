@@ -1,0 +1,154 @@
+---
+import { Image } from "astro:assets";
+import symbol from "@/assets/media-kit/ub-MOJI_logo.png";
+import wideLogo from "@/assets/media-kit/ub-MOJI_logo_wide.png";
+import ClearSpace from "@/components/media-kit/ClearSpace.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { labUrl } from "@/lib/authors";
+import { datasetUrl } from "@/lib/dataset";
+import overview from "@/lib/dataset-overview/overview.json";
+import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+
+const logos = [
+  {
+    name: "mediaKitSymbol",
+    image: symbol,
+    fileName: "ub-MOJI_logo.png",
+    background: "mediaKitTransparent",
+    padding: "p-6",
+  },
+  {
+    name: "mediaKitWide",
+    image: wideLogo,
+    fileName: "ub-MOJI_logo_wide.png",
+    background: "mediaKitWhite",
+    // The file includes its clear space.
+    padding: "p-0",
+  },
+];
+
+// The most frequent values in the two files above.
+const colors = [
+  { name: "mediaKitBlue", value: "#54C3F1" },
+  { name: "mediaKitYellow", value: "#F7DE32" },
+  { name: "mediaKitBlack", value: "#1B2023" },
+];
+
+const facts = [
+  { label: "mediaKitVersion", value: overview.version },
+  ...(["videos", "classes", "participants"] as const).map((key) => ({
+    label: `overview${key[0].toUpperCase()}${key.slice(1)}`,
+    value: overview[key].toLocaleString(locale),
+  })),
+  {
+    label: "mediaKitPublisher",
+    value: t(locale, "authorSectionAffiliation"),
+    href: labUrl,
+  },
+  {
+    label: "mediaKitSource",
+    value: t(locale, "footerHuggingFace"),
+    href: datasetUrl,
+  },
+];
+
+const row = "ruled-row gap-y-5";
+// Always white: the outline of the logo is black.
+const panel =
+  "flex h-52 items-center justify-center rounded-lg border border-border bg-white";
+const heading = "text-xl font-semibold leading-snug text-foreground";
+---
+
+<section class={row} aria-labelledby="media-kit-logos">
+  <h2 id="media-kit-logos" class={heading}>{t(locale, "mediaKitLogos")}</h2>
+  <ul class="grid gap-x-6 gap-y-8 sm:grid-cols-[2fr_3fr]">
+    {logos.map(({ name, image, fileName, background, padding }) => (
+      <li>
+        <div class={cn(panel, padding)}>
+          <Image
+            src={image}
+            alt={`${t(locale, "siteName")} ${t(locale, name)}`}
+            width={440}
+            densities={[1, 2]}
+            loading="eager"
+            class="max-h-full w-auto object-contain"
+          />
+        </div>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {t(locale, "mediaKitFormat", {
+            width: image.width,
+            height: image.height,
+          })}
+          <br />
+          {t(locale, background)}
+        </p>
+        <a
+          class={cn(buttonVariants({ variant: "outline" }), "mt-3 h-10 px-4")}
+          href={image.src}
+          download={fileName}
+        >
+          {t(locale, "mediaKitDownload", { name: t(locale, name) })}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class={row} aria-labelledby="media-kit-terms">
+  <h2 id="media-kit-terms" class={heading}>{t(locale, "mediaKitTerms")}</h2>
+  <div class="grid items-start gap-x-6 gap-y-6 sm:grid-cols-[2fr_3fr]">
+    <div class={cn(panel, "p-4")}>
+      <ClearSpace label={t(locale, "mediaKitClearSpaceFigure")} />
+    </div>
+    <div class="text-pretty [word-break:auto-phrase] [&:lang(en)]:[word-break:normal]">
+      <p class="text-base leading-relaxed text-foreground">{t(locale, "mediaKitTermsBody")}</p>
+      <dl class="mt-5 space-y-5">
+        {["mediaKitChanges", "mediaKitClearSpace"].map((term) => (
+          <div>
+            <dt class="text-base font-medium text-foreground">{t(locale, term)}</dt>
+            <dd class="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {t(locale, `${term}Body`)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class={row} aria-labelledby="media-kit-colors">
+  <h2 id="media-kit-colors" class={heading}>{t(locale, "mediaKitColors")}</h2>
+  <ul class="grid grid-cols-3 gap-x-4 sm:gap-x-6">
+    {colors.map(({ name, value }) => (
+      <li>
+        <div class="h-16 rounded-lg border border-border" style={{ backgroundColor: value }} />
+        <p class="mt-3 text-base font-medium text-foreground">{t(locale, name)}</p>
+        <p class="text-sm tabular-nums text-muted-foreground">{value}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class={row} aria-labelledby="media-kit-facts">
+  <h2 id="media-kit-facts" class={heading}>{t(locale, "mediaKitFacts")}</h2>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-6 [word-break:auto-phrase] sm:gap-x-8 [&:lang(en)]:[word-break:normal]">
+    {facts.map(({ label, value, ...fact }) => (
+      <div>
+        <dt class="text-sm text-muted-foreground">{t(locale, label)}</dt>
+        <dd class="mt-1 text-base font-medium text-foreground">
+          {"href" in fact ? (
+            <a class="underlined-link" href={fact.href}>{value}</a>
+          ) : (
+            value
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
