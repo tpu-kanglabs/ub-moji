@@ -1,0 +1,52 @@
+---
+import { getImage } from "astro:assets";
+import symbol from "@/assets/media-kit/ub-MOJI_logo.png";
+
+type Props = { label: string };
+
+const { label } = Astro.props;
+
+// Measured in the pixels of the file: the edges of the symbol, the thickness of
+// its ring and the height at which the ring is furthest left.
+const edges = { left: 19, top: 139, right: 2114, bottom: 2051 };
+const ring = 277;
+const ringY = 797;
+
+const outer = {
+  x: edges.left - ring,
+  y: edges.top - ring,
+  width: edges.right - edges.left + ring * 2,
+  height: edges.bottom - edges.top + ring * 2,
+};
+const image = await getImage({ src: symbol, width: 480 });
+---
+
+<svg
+  viewBox={`${outer.x - 8} ${outer.y - 8} ${outer.width + 16} ${outer.height + 16}`}
+  class="h-full max-w-full"
+  role="img"
+  aria-label={label}
+>
+  <rect {...outer} fill="#f0f0f0" stroke="#767676" stroke-width="10" stroke-dasharray="44 32"></rect>
+  <rect
+    x={edges.left}
+    y={edges.top}
+    width={edges.right - edges.left}
+    height={edges.bottom - edges.top}
+    fill="#fff"></rect>
+  <image href={image.src} width={symbol.width} height={symbol.height}></image>
+  <g stroke="#1b2023" stroke-width="14">
+    {
+      [outer.x, edges.left].map((x) => (
+        <path d={`M${x + 7} ${ringY - 60}v120M${x + 7} ${ringY}h${ring - 14}M${x + ring - 7} ${ringY - 60}v120`} fill="none" />
+      ))
+    }
+  </g>
+  <g fill="#1b2023" font-size="150" text-anchor="middle">
+    {
+      [outer.x, edges.left].map((x) => (
+        <text x={x + ring / 2} y={ringY - 70}>x</text>
+      ))
+    }
+  </g>
+</svg>
